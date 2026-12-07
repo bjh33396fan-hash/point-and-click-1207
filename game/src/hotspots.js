@@ -1,0 +1,393 @@
+// ROLE: the things you can point at — one row per hotspot: scene, shape, verb, line.
+// Verbs: LOOK (a line of description) · USE (do it, maybe with a selected item)
+// TALK (an NPC answers, and remembers) · TAKE (pick it up).
+// `when` is a flag test: 'flag' shows the hotspot only while set, '!flag' only
+// while unset. `lockedWhen` gates the action behind what someone told Pip.
+export const HOTSPOTS = [
+  // ---- The Mill Loft ----
+  {
+    id: 'grandad', scene: 'loft', kind: 'talk', verb: 'TALK', label: 'Grandad Newt',
+    shape: { type: 'rect', x: 560, y: 360, w: 170, h: 150 },
+    markDy: -110,
+    look: 'Grandad Newt, asleep in a flour sack.',
+  },
+  {
+    id: 'loftwindow', scene: 'loft', kind: 'use', verb: 'LOOK', label: 'Round window',
+    shape: { type: 'ellipse', x: 940, y: 210, rx: 90, ry: 90 },
+    look: 'From up here the whole stream glitters. The first flakes are drifting past the glass.',
+  },
+  {
+    id: 'trunk', scene: 'loft', kind: 'use', verb: 'LOOK', label: 'Old sea trunk',
+    shape: { type: 'rect', x: 140, y: 400, w: 170, h: 100 },
+    look: 'Grandad’s trunk, stickered with ports: TADPOLE BAY, REED HARBOUR, THE BIG POND. He was a sailor once.',
+  },
+  {
+    id: 'herbs', scene: 'loft', kind: 'use', verb: 'LOOK', label: 'Drying herbs',
+    shape: { type: 'rect', x: 330, y: 70, w: 230, h: 90 },
+    markDy: 46,
+    look: 'Bunches of mint, thyme and nettle drying on the beam. The whole loft smells of summer.',
+  },
+  {
+    id: 'boatmodel', scene: 'loft', kind: 'use', verb: 'LOOK', label: 'Model boat',
+    shape: { type: 'rect', x: 380, y: 300, w: 130, h: 90 },
+    look: 'A walnut-shell boat in a bottle, rigged with spider silk. Its name is painted on the side: PIP. Grandad named it after the last courier who visited.',
+  },
+  {
+    id: 'lofttoys', scene: 'loft', kind: 'use', verb: 'LOOK', label: 'Toy box', minor: true,
+    shape: { type: 'rect', x: 800, y: 440, w: 110, h: 70 },
+    look: 'Newt’s old toys: a pinecone top, a spool cart, a wooden frog that hops if you press its back.',
+  },
+  {
+    id: 'loftsacks', scene: 'loft', kind: 'use', verb: 'LOOK', label: 'Grain sacks', minor: true,
+    shape: { type: 'rect', x: 60, y: 210, w: 120, h: 120 },
+    look: 'Seed for spring planting, tied with red string. Grandad counts them every morning — in his sleep.',
+  },
+  // ---- Mr Beetle's three lost waistcoat buttons, hidden one each in three
+  // places (minor: no label in screenshots; collect sets a flag, no item) ----
+  {
+    id: 'button1', scene: 'market', kind: 'use', verb: 'TAKE', label: 'Something brass', minor: true,
+    shape: { type: 'ellipse', x: 300, y: 560, rx: 18, ry: 14 },
+    collect: 'button1', when: '!button1',
+    look: 'A brass button with a tiny beetle stamped on it — one of Mr Beetle’s lost waistcoat buttons!',
+  },
+  {
+    id: 'button2', scene: 'mill', kind: 'use', verb: 'TAKE', label: 'Something brass', minor: true,
+    shape: { type: 'ellipse', x: 1120, y: 548, rx: 18, ry: 14 },
+    collect: 'button2', when: '!button2',
+    look: 'Another beetle button, half buried in flour dust under the bins.',
+  },
+  {
+    id: 'button3', scene: 'crown', kind: 'use', verb: 'TAKE', label: 'Something brass', minor: true,
+    shape: { type: 'ellipse', x: 1000, y: 566, rx: 18, ry: 14 },
+    collect: 'button3', when: '!button3',
+    look: 'A beetle button wedged in the bark. The wind must have carried it all the way up here.',
+  },
+  // ---- Inside the Mill ----
+  {
+    id: 'stove', scene: 'mill', kind: 'use', verb: 'TAKE', label: 'Acorn stove',
+    shape: { type: 'rect', x: 340, y: 300, w: 140, h: 200 },
+    markDy: -40,
+    look: 'Newt’s acorn stove, roaring. A pan of chestnuts pops on top.',
+    take: 'chestnut',
+    takeLine: 'Newt calls in from the bank: “Take a chestnut, Pip — Bramble’s paws are always cold on the first-snow night.”',
+    emptyLine: 'One chestnut left in the pan, for Newt’s own supper.',
+  },
+  {
+    id: 'stones', scene: 'mill', kind: 'use', verb: 'LOOK', label: 'Millstones',
+    shape: { type: 'ellipse', x: 640, y: 430, rx: 150, ry: 56 },
+    markDy: -60,
+    look: 'The millstones grind slower and slower. When the wheel freezes at midnight, they will sleep till spring.',
+  },
+  {
+    id: 'gears', scene: 'mill', kind: 'use', verb: 'LOOK', label: 'Wooden gears',
+    shape: { type: 'ellipse', x: 660, y: 140, rx: 150, ry: 70 },
+    look: 'Gears carved by Newt’s great-grandmother. Every tooth has a burrow’s name scratched on it.',
+  },
+  {
+    id: 'ledger', scene: 'mill', kind: 'use', verb: 'LOOK', label: 'Order ledger',
+    shape: { type: 'rect', x: 220, y: 380, w: 110, h: 50 },
+    markDy: -24,
+    look: 'Tonight’s page: “Flour for the feast after the song — enough for everyone, and one honey cake for whoever is late.” The wood remembers who comes.',
+  },
+  {
+    id: 'bins', scene: 'mill', kind: 'use', verb: 'LOOK', label: 'Flour bins',
+    shape: { type: 'rect', x: 836, y: 404, w: 220, h: 106 },
+    look: 'Three bins: OAK, WILLOW, BURROW. A scoop sits in WILLOW, still warm from Newt’s paw.',
+  },
+  {
+    id: 'millview', scene: 'mill', kind: 'use', verb: 'LOOK', label: 'Wheel window',
+    shape: { type: 'rect', x: 1000, y: 140, w: 180, h: 160 },
+    look: 'Through the glass the wheel turns, glittering. Ice is creeping up the paddles one by one.',
+  },
+  {
+    id: 'ladder', scene: 'mill', kind: 'use', verb: 'LOOK', label: 'Loft ladder',
+    shape: { type: 'rect', x: 1192, y: 300, w: 72, h: 190 },
+    markDy: 20,
+    look: 'The ladder up to the loft, where Newt’s grandad sleeps in a flour sack. He has slept through every first snow for ninety years.',
+  },
+  {
+    id: 'sieves', scene: 'mill', kind: 'use', verb: 'LOOK', label: 'Sieves', minor: true,
+    shape: { type: 'rect', x: 150, y: 100, w: 175, h: 95 },
+    look: 'Three sieves, coarse to fine. The finest is for the flour that makes the honey cakes.',
+  },
+  {
+    id: 'milllamp', scene: 'mill', kind: 'use', verb: 'LOOK', label: 'Glowcap lamp', minor: true,
+    shape: { type: 'rect', x: 446, y: 80, w: 48, h: 46 },
+    look: 'Flour dust drifts through the glowcap light like slow snow.',
+  },
+  // ---- Small looks around the scenes (minor: labelled on hover and Tab) ----
+  {
+    id: 'bakery', scene: 'market', kind: 'use', verb: 'TAKE', label: 'Mrs Crumb’s bakery', minor: true,
+    shape: { type: 'rect', x: 530, y: 330, w: 70, h: 88 },
+    look: 'Mrs Crumb’s bakery, warm as an oven. A honey cake cools on the sill.',
+    take: 'cake',
+    takeLine: '“For the courier!” Mrs Crumb pushes a honey cake through the window. “Somebody up the cap looks hungry.”',
+    emptyLine: 'The window smells of honey. Mrs Crumb is kneading tomorrow’s loaves.',
+  },
+  {
+    id: 'tearoom', scene: 'market', kind: 'use', verb: 'TAKE', label: 'Tea room', minor: true,
+    shape: { type: 'rect', x: 720, y: 300, w: 80, h: 80 },
+    look: 'The tea room’s last pot of the year steams on the step. Nobody wants to go home before the song.',
+    take: 'tea',
+    takeLine: 'Miss Thimble pours a cup of strong nettle tea. “Strong enough to wake a newt who sleeps through snow, dear. Take it.”',
+    emptyLine: 'The tea room’s last pot of the year steams on the step. Nobody wants to go home before the song.',
+  },
+  {
+    id: 'snail', scene: 'market', kind: 'talk', verb: 'TALK', label: 'Sheldon the lantern snail', minor: true,
+    shape: { type: 'rect', x: 672, y: 206, w: 64, h: 40 },
+    look: 'A snail whose shell glows like a lantern.',
+  },
+  {
+    id: 'willowdoor', scene: 'willow', kind: 'use', verb: 'LOOK', label: 'Round willow door', minor: true,
+    shape: { type: 'rect', x: 92, y: 405, w: 66, h: 70 },
+    look: 'The willow’s own front door. A note on it: “Gone to the music box. Back after the song.”',
+  },
+  {
+    id: 'swing', scene: 'willow', kind: 'use', verb: 'USE', label: 'Acorn-cap swing', minor: true,
+    shape: { type: 'ellipse', x: 293, y: 376, rx: 40, ry: 16 },
+    look: 'A swing with an acorn cap for a seat.',
+    useLine: 'Pip swings once, high over the water — wheee — and hops off. No time, no time.',
+  },
+  {
+    id: 'willowlamp', scene: 'willow', kind: 'use', verb: 'LOOK', label: 'Glowcap lamp', minor: true,
+    shape: { type: 'rect', x: 212, y: 262, w: 40, h: 40 },
+    look: 'A glowcap hung on a strand. Newt lights one every winter night so nobody misses the stones.',
+  },
+  {
+    id: 'cattails', scene: 'willow', kind: 'use', verb: 'LOOK', label: 'Cattails', minor: true,
+    shape: { type: 'rect', x: 466, y: 430, w: 34, h: 78 },
+    look: 'Cattails, fluffed and frosty. A dragonfly sleeps on one, folded up for winter.',
+  },
+  {
+    id: 'barrow', scene: 'oakdoor', kind: 'use', verb: 'LOOK', label: 'Post barrow', minor: true,
+    shape: { type: 'rect', x: 770, y: 505, w: 130, h: 70 },
+    look: 'Pip’s barrow, full of sacks for tomorrow. Tonight there is only the satchel.',
+  },
+  {
+    id: 'log', scene: 'oakdoor', kind: 'use', verb: 'LOOK', label: 'Frosted log', minor: true,
+    shape: { type: 'rect', x: 1040, y: 594, w: 220, h: 40 },
+    look: 'A fallen branch furred with frost. Something small is snoring inside it.',
+  },
+  {
+    id: 'jars', scene: 'hollow', kind: 'use', verb: 'LOOK', label: 'Jar shelf', minor: true,
+    shape: { type: 'rect', x: 60, y: 150, w: 240, h: 80 },
+    look: 'Jars of honey, elderberry, moss-ink and dew. The Old Oak’s pantry, kept by everyone.',
+  },
+  {
+    id: 'ceilinglamp', scene: 'hollow', kind: 'use', verb: 'LOOK', label: 'Glowcap ceiling lamp', minor: true,
+    shape: { type: 'rect', x: 350, y: 80, w: 60, h: 50 },
+    look: 'A glowcap hung from a root in the ceiling. It brightens when the music plays.',
+  },
+  {
+    id: 'crownlantern', scene: 'crown', kind: 'use', verb: 'LOOK', label: 'Branch lantern', minor: true,
+    shape: { type: 'rect', x: 212, y: 416, w: 40, h: 12 + 40 },
+    look: 'Hoot’s lantern. She trims it once a year, on the night of the first snow.',
+  },
+  {
+    id: 'woodbelow', scene: 'crown', kind: 'use', verb: 'LOOK', label: 'The wood below', minor: true,
+    shape: { type: 'rect', x: 280, y: 380, w: 140, h: 60 },
+    look: 'Every burrow window lit, waiting. From up here the whole wood looks like a box of fireflies.',
+  },
+  // ---- The Toadstool Market ----
+  {
+    id: 'bramble', scene: 'market', kind: 'talk', verb: 'TALK', label: 'Bramble the toad',
+    shape: { type: 'rect', x: 170, y: 330, w: 160, h: 165 },
+    markDy: -80, // marker on the stall stem above his head: the tag never hides his face
+    look: 'Bramble has sold hazel oil from the same toadstool for forty winters. He remembers every mouse who ever bought a drop.',
+  },
+  {
+    id: 'cart', scene: 'market', kind: 'use', verb: 'LOOK', label: 'Nut cart',
+    shape: { type: 'rect', x: 340, y: 390, w: 120, h: 100 },
+    markDy: -40, // marker on the nut sacks, tag clear of the drawer's tag
+    look: 'Bramble’s cart: sacks of hazelnuts, a tiny brass scale, and a drawer with a toad-sized latch.',
+  },
+  {
+    id: 'drawer', scene: 'market', kind: 'use', verb: 'USE', label: 'Cart drawer',
+    shape: { type: 'rect', x: 466, y: 424, w: 72, h: 60 },
+    look: 'A little drawer under the cart. It smells of hazel and honey.',
+    take: 'oil',
+    takeLine: 'Inside, just where Bramble said: a thimble of hazel oil, still warm.',
+    lockedLine: 'Latched. That is Bramble’s drawer — ask him about the music box first.',
+    lockedWhen: '!askedBox',
+    emptyLine: 'Empty now — the hazel oil is in your satchel.',
+  },
+  {
+    id: 'puddle', scene: 'market', kind: 'use', verb: 'LOOK', label: 'Rain puddle',
+    shape: { type: 'ellipse', x: 880, y: 470, rx: 104, ry: 30 },
+    look: 'A rain puddle as wide as a pond to a mouse. Wet magpie footprints lead from it to the signpost.',
+  },
+  {
+    id: 'magpie', scene: 'market', kind: 'talk', verb: 'TALK', label: 'Magpie on the signpost',
+    shape: { type: 'rect', x: 965, y: 190, w: 110, h: 120 },
+    look: 'A magpie who collects everything that shines. She has dropped more than she has kept.',
+  },
+  {
+    id: 'glowcaps', scene: 'market', kind: 'use', verb: 'LOOK', label: 'Glowcap cluster',
+    shape: { type: 'ellipse', x: 700, y: 430, rx: 70, ry: 50 },
+    markDx: 40, // tag shifted right, clear of Pip's ears
+    look: 'Glowcaps: mushrooms that shine softly at dusk. They dim a little more with every minute before the snow.',
+  },
+  // ---- The Willow Stream ----
+  {
+    id: 'newt', scene: 'willow', kind: 'talk', verb: 'TALK', label: 'Newt the miller',
+    shape: { type: 'rect', x: 500, y: 360, w: 120, h: 130 },
+    markDy: -78, // marker above his floury cap
+    look: 'Newt has milled acorn flour on this stream since he was a tadpole. Flour on his nose, flour on his tail.',
+  },
+  {
+    id: 'wheel', scene: 'willow', kind: 'use', verb: 'LOOK', label: 'Mill wheel',
+    shape: { type: 'ellipse', x: 800, y: 400, rx: 80, ry: 80 },
+    look: 'The mill wheel turns and turns. Ice is already lacing its paddles — by midnight it will stop.',
+  },
+  {
+    id: 'millwindow', scene: 'willow', kind: 'use', verb: 'LOOK', label: 'Mill window',
+    shape: { type: 'rect', x: 945, y: 290, w: 80, h: 70 },
+    look: 'Inside: sacks of flour stacked to the rafters, and a kettle of cider on the stove.',
+  },
+  {
+    id: 'sacks', scene: 'willow', kind: 'use', verb: 'LOOK', label: 'Flour sacks',
+    shape: { type: 'rect', x: 1010, y: 410, w: 80, h: 64 },
+    markDy: -10,
+    look: 'Acorn flour, sacked for winter. Each sack has a burrow name on it — the whole wood eats from this mill.',
+  },
+  {
+    id: 'snowdrops', scene: 'willow', kind: 'use', verb: 'TAKE', label: 'Snowdrops',
+    shape: { type: 'rect', x: 395, y: 425, w: 80, h: 60 },
+    look: 'The first snowdrops of the year, nodding on the bank.',
+    take: 'snowdrop',
+    takeLine: 'You pick one snowdrop and tuck it in the satchel. Newt says they come up the night before the snow.',
+    emptyLine: 'One is plenty. Leave the rest for the bees in spring.',
+  },
+  {
+    id: 'boat', scene: 'willow', kind: 'use', verb: 'LOOK', label: 'Walnut boat',
+    shape: { type: 'ellipse', x: 360, y: 548, rx: 56, ry: 22 },
+    look: 'A walnut-shell boat tied to a reed. Newt rows flour across in it every morning.',
+  },
+  {
+    id: 'stones', scene: 'willow', kind: 'use', verb: 'LOOK', label: 'Stepping stones',
+    shape: { type: 'ellipse', x: 170, y: 552, rx: 90, ry: 24 },
+    markDx: -20,
+    look: 'Stepping stones across the stream. The far bank is already white with frost.',
+  },
+  // ---- The Old Oak Door ----
+  {
+    id: 'door', scene: 'oakdoor', kind: 'use', verb: 'USE', label: 'Round oak door',
+    shape: { type: 'rect', x: 580, y: 250, w: 130, h: 230 },
+    when: '!doorOpen',
+    look: 'A round door in the oak, painted green long ago. The keyhole is shaped like a button.',
+    lockedLine: 'Locked tight. Bramble would know where the key is — if you asked him.',
+    lockedWhen: '!askedBox',
+  },
+  {
+    id: 'doorOpen', scene: 'oakdoor', kind: 'use', verb: 'USE', label: 'Open oak door',
+    shape: { type: 'rect', x: 580, y: 250, w: 130, h: 230 },
+    when: 'doorOpen',
+    look: 'Warm air and the smell of old wood. Stairs curl up into the hollow.',
+  },
+  {
+    id: 'bell', scene: 'oakdoor', kind: 'use', verb: 'USE', label: 'Acorn bell',
+    shape: { type: 'rect', x: 860, y: 170, w: 70, h: 180 },
+    look: 'An acorn-cap bell on a twist of grass. The whole wood hears it.',
+    useLine: 'You ring it. Ding — and every burrow in the wood blinks a light on.',
+  },
+  {
+    id: 'steps', scene: 'oakdoor', kind: 'use', verb: 'TAKE', label: 'Third toadstool step',
+    shape: { type: 'rect', x: 540, y: 472, w: 220, h: 36 },
+    when: '!hasKey',
+    look: 'Three little toadstools grown into steps. The third one wobbles.',
+    take: 'key',
+    takeLine: 'Under the third toadstool, just as Bramble said: a brass button key.',
+    lockedLine: 'Just toadstools. Someone would have to tell you where to look.',
+    lockedWhen: '!askedBox',
+  },
+  {
+    id: 'washing', scene: 'oakdoor', kind: 'use', verb: 'TAKE', label: 'Washing line',
+    shape: { type: 'rect', x: 1105, y: 378, w: 120, h: 48 },
+    markDy: -34,
+    look: 'Three tiny socks and a red scarf, stiff with frost.',
+    take: 'scarf',
+    takeLine: '“Take the scarf, dear,” Mrs Beetle calls. “It’s Hoot’s — I borrowed it in spring. She’ll be freezing up in the crown.”',
+    emptyLine: 'Just the three socks now, swinging in the cold.',
+  },
+  {
+    id: 'burrow', scene: 'oakdoor', kind: 'use', verb: 'TALK', label: 'Mrs Beetle’s burrow',
+    shape: { type: 'rect', x: 960, y: 420, w: 200, h: 80 },
+    markDx: -60, // marker on the doorway, clear of Mrs Beetle peeking out
+    look: 'Mrs Beetle’s burrow, already stuffed with moss for winter.',
+    useLine: 'You knock. “Is that the post?” says a sleepy voice. “I’m waiting on a letter from my sister.”',
+  },
+  {
+    id: 'postbox', scene: 'oakdoor', kind: 'use', verb: 'TAKE', label: 'Acorn Post box',
+    shape: { type: 'rect', x: 205, y: 380, w: 110, h: 144 },
+    markDy: -20,
+    look: 'The Acorn Post box, Pip’s own. One parcel left on top: “For the Old Oak — open at first snow.”',
+    take: 'parcel',
+    takeLine: 'The last parcel of the night: “For the Old Oak — open at first snow.” It ticks faintly. Pip tucks it in the satchel.',
+    emptyLine: 'The Acorn Post box is empty now. Every parcel is on its way.',
+  },
+  // ---- Inside the Oak Hollow ----
+  {
+    id: 'box', scene: 'hollow', kind: 'use', verb: 'USE', label: 'The Old Oak music box',
+    shape: { type: 'ellipse', x: 640, y: 340, rx: 160, ry: 130 },
+    when: '!boxPlaying',
+    look: 'The Old Oak’s music box, big as a cottage to a mouse. Its cogs are dry, one tooth of its comb is missing, and its winding crank is gone.',
+  },
+  {
+    id: 'boxPlaying', scene: 'hollow', kind: 'use', verb: 'LOOK', label: 'The playing music box',
+    shape: { type: 'ellipse', x: 640, y: 340, rx: 160, ry: 130 },
+    when: 'boxPlaying',
+    look: 'The music box plays the winter song. Every burrow in the wood hears it and closes its door, warm.',
+  },
+  {
+    id: 'comb', scene: 'hollow', kind: 'use', verb: 'LOOK', label: 'Brass comb',
+    shape: { type: 'rect', x: 520, y: 210, w: 240, h: 60 },
+    look: 'Twelve brass teeth, and a gap where the thirteenth should be. A silver pin would fit.',
+  },
+  {
+    id: 'knothole', scene: 'hollow', kind: 'use', verb: 'LOOK', label: 'Knot-hole window',
+    shape: { type: 'ellipse', x: 1090, y: 220, rx: 100, ry: 90 },
+    look: 'Through the knot-hole: the whole market far below, Bramble small as a seed.',
+  },
+  // ---- Up in the Oak Crown ----
+  {
+    id: 'owl', scene: 'crown', kind: 'talk', verb: 'TALK', label: 'Hoot the owl',
+    shape: { type: 'rect', x: 760, y: 330, w: 140, h: 150 },
+    markDy: -92,
+    look: 'Hoot, the snow-watcher, hunched on her branch.',
+  },
+  {
+    id: 'spyglass', scene: 'crown', kind: 'use', verb: 'LOOK', label: 'Hoot’s spyglass',
+    shape: { type: 'rect', x: 430, y: 400, w: 110, h: 100 },
+    look: 'A thimble-and-dewdrop spyglass. Through it: the snow clouds, already over the far hills.',
+  },
+  {
+    id: 'clouds', scene: 'crown', kind: 'use', verb: 'LOOK', label: 'Snow clouds',
+    shape: { type: 'ellipse', x: 210, y: 170, rx: 180, ry: 60 },
+    look: 'Heavy and white-bellied. When they touch the crown, the first snow falls.',
+  },
+  {
+    id: 'vane', scene: 'crown', kind: 'use', verb: 'LOOK', label: 'Feather weathervane',
+    shape: { type: 'rect', x: 600, y: 250, w: 80, h: 160 },
+    look: 'A jay feather on an acorn pivot. It points north: the cold is coming straight for the wood.',
+  },
+  {
+    id: 'nest', scene: 'crown', kind: 'use', verb: 'LOOK', label: 'Empty nest',
+    shape: { type: 'ellipse', x: 1080, y: 420, rx: 80, ry: 34 },
+    look: 'Last summer’s nest, lined with thistledown. Someone left a feather and a button behind.',
+  },
+];
+
+export function hotspotsFor(scene) {
+  return HOTSPOTS.filter((h) => h.scene === scene);
+}
+
+export function findHotspot(id) {
+  return HOTSPOTS.find((h) => h.id === id);
+}
+
+// Is this hotspot visible right now? `when` reads flags: 'flag' / '!flag'.
+export function hotspotVisible(h, flags) {
+  if (!h.when) return true;
+  if (h.when.startsWith('!')) return !flags[h.when.slice(1)];
+  return !!flags[h.when];
+}

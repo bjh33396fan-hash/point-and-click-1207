@@ -1,0 +1,267 @@
+// ROLE: the talking — dialogue trees for Bramble, the magpie, Mrs Beetle, Hoot the owl,
+// Sheldon the lantern snail, Grandad Newt (asleep in the mill loft) and Newt the
+// miller. Bramble remembers what Pip did:
+// ask about the music box and he tells Pip where the oil and the key are;
+// try the oak door first and he teases Pip for it later.
+export const DIALOGUE = {
+  bramble: {
+    speaker: 'Bramble the toad',
+    // Opening line depends on memory: first meeting, tried door, asked, done.
+    open(state) {
+      const m = state.memory.bramble;
+      if (!state.flags.metBramble) {
+        return {
+          text: '“Pip! First snow at midnight, and the Old Oak’s music box is silent. If it doesn’t play, no burrow will know to close its door.”',
+          choices: [
+            { label: '“How do I wake the box?”', next: 'oil' },
+            { label: '“How do I get into the oak?”', next: 'door' },
+            { label: '“Later, Bramble.”', next: 'bye' },
+          ],
+        };
+      }
+      if (m.includes('tried the door first') && !state.flags.askedBox) {
+        return {
+          text: '“Back from the door already? Locked, like I said it would be. Ask me about the box, little one — I keep its secrets.”',
+          choices: [
+            { label: '“Tell me about the box.”', next: 'oil' },
+            { label: '“I’ll manage.”', next: 'bye' },
+          ],
+        };
+      }
+      if (state.flags.boxPlaying) {
+        return {
+          text: '“Hear that? Every burrow in the wood is shutting its door. You did it, Pip.”',
+          choices: [{ label: '“We did it together.”', next: 'bye' }],
+        };
+      }
+      if (state.flags.askedBox && !state.flags.hasOil && !state.flags.boxOiled) {
+        return {
+          text: '“The oil is in my cart drawer, like I said. Take it — the box matters more than my takings.”',
+          choices: [{ label: '“Thank you.”', next: 'bye' }],
+        };
+      }
+      return {
+        text: state.flags.ciderGiven
+          ? '“Newt’s cider has me warm to the toes. Now — the snow won’t wait, Pip. What do you need?”'
+          : '“The snow won’t wait, Pip. What do you need?”',
+        choices: [
+          { label: '“How do I wake the box?”', next: 'oil' },
+          { label: '“How do I get into the oak?”', next: 'door' },
+          { label: '“Later, Bramble.”', next: 'bye' },
+        ],
+      };
+    },
+    nodes: {
+      oil: {
+        text: '“Its cogs are dry — take the hazel oil from my cart drawer. The magpie has the lost tooth, and Mrs Beetle the crank. Lucky you carry their post.”',
+        set: { askedBox: true },
+        remember: 'asked about the music box',
+        choices: [
+          { label: '“And the door key?”', next: 'door' },
+          { label: '“Thank you!”', next: 'bye' },
+        ],
+      },
+      door: {
+        text: '“The key’s under the third toadstool step. I hid it there when my knees got too old for the stairs.”',
+        set: { askedBox: true },
+        remember: 'asked about the music box',
+        choices: [{ label: '“Thank you!”', next: 'bye' }],
+      },
+      bye: {
+        text: '“Go on, then. Midnight is coming.”',
+        choices: [],
+      },
+    },
+  },
+  magpie: {
+    speaker: 'Magpie',
+    open(state) {
+      if (state.flags.magpieLetter) {
+        return {
+          text: '“Chak! Best letter all winter. The pin? Keep it — it belongs to the box anyway.”',
+          choices: [{ label: '“Thanks, magpie.”', next: 'bye' }],
+        };
+      }
+      return {
+        text: '“Chak-chak!” The magpie eyes your satchel. “Post? Is there post for me? I pay in shiny things.”',
+        choices: [
+          { label: '“What shiny things?”', next: 'pool' },
+          { label: 'Leave her be.', next: 'bye' },
+        ],
+      };
+    },
+    nodes: {
+      pool: {
+        text: '“Chak!” She flashes a silver pin she fished from the puddle. Give her the letter addressed to her, and it is yours.',
+        choices: [{ label: '“Deal.”', next: 'bye' }],
+      },
+      bye: { text: 'The magpie goes back to polishing a bottle cap.', choices: [] },
+    },
+  },
+  newt: {
+    speaker: 'Newt the miller',
+    open(state) {
+      if (state.flags.newtLetter) {
+        return {
+          text: '“Did Bramble get his cider? Go on, little courier — the wheel and I will wait out the snow.”',
+          choices: [{ label: '“Stay warm, Newt.”', next: 'bye' }],
+        };
+      }
+      return {
+        text: '“Post, at this hour? Come in out of the cold. I’m milling the last flour before the stream freezes.”',
+        choices: [
+          { label: '“Is the stream freezing?”', next: 'ice' },
+          { label: '“Who needs the flour?”', next: 'flour' },
+          { label: '“Goodnight, Newt.”', next: 'bye' },
+        ],
+      };
+    },
+    nodes: {
+      ice: {
+        text: '“Bank to bank by midnight. The snowdrops always come up the night before — Mrs Beetle loves the first one.”',
+        choices: [
+          { label: '“Who needs the flour?”', next: 'flour' },
+          { label: '“Thanks!”', next: 'bye' },
+        ],
+      },
+      flour: {
+        text: '“Every burrow in the wood. But no one shuts their door till the Old Oak’s song plays — so you’d better hurry.”',
+        choices: [{ label: '“I’m on my way.”', next: 'bye' }],
+      },
+      bye: { text: 'Newt goes back to his wheel, humming.', choices: [] },
+    },
+  },
+  beetle: {
+    speaker: 'Mrs Beetle',
+    open(state) {
+      const f = state.flags;
+      if (f.snowdropGiven) {
+        return {
+          text: '“The first snowdrop, in my own thimble. Now I can sleep the whole winter happy. Goodnight, Pip.”',
+          choices: [{ label: '“Goodnight, Mrs Beetle.”', next: 'bye' }],
+        };
+      }
+      if (f.beetleLetter) {
+        return {
+          text: '“My sister’s coming in spring! Did you see the snowdrops by the stream, dear? I do love the first one.”',
+          choices: [
+            { label: '“What was the crank for?”', next: 'crank' },
+            { label: '“I’ll look for one.”', next: 'bye' },
+          ],
+        };
+      }
+      return {
+        text: '“Is that the post? I’ve been waiting all week on a letter from my sister.”',
+        choices: [
+          { label: '“Do you know the music box?”', next: 'box' },
+          { label: '“Let me check my satchel.”', next: 'bye' },
+        ],
+      };
+    },
+    nodes: {
+      box: {
+        text: '“Know it? My husband wound it every winter. His old crank is still on my mantel — no use to me now.”',
+        choices: [{ label: '“Your letter’s here somewhere…”', next: 'bye' }],
+      },
+      crank: {
+        text: '“Three turns, never four, he always said. Four and the song plays too fast and the snow won’t listen.”',
+        choices: [{ label: '“Three turns. Got it.”', next: 'bye' }],
+      },
+      bye: { text: 'Mrs Beetle pulls her shawl tight and waves.', choices: [] },
+    },
+  },
+  owl: {
+    speaker: 'Hoot the owl',
+    open(state) {
+      if (state.flags.scarfGiven) {
+        return {
+          text: '“Warm as a nest. Hoo. The clouds are past the hills now — go and wind that box, little courier.”',
+          choices: [{ label: '“On my way!”', next: 'bye' }],
+        };
+      }
+      return {
+        text: '“Hoo. Post, all the way up here? I’m watching the snow clouds. At midnight they touch the crown.”',
+        choices: [
+          { label: '“How do you know?”', next: 'watch' },
+          { label: '“Aren’t you cold?”', next: 'cold' },
+          { label: '“Goodnight, Hoot.”', next: 'bye' },
+        ],
+      };
+    },
+    nodes: {
+      watch: {
+        text: '“Forty winters I’ve watched. The song must play before the clouds arrive, or every burrow sleeps in the cold.”',
+        choices: [
+          { label: '“Aren’t you cold?”', next: 'cold' },
+          { label: '“I’ll hurry.”', next: 'bye' },
+        ],
+      },
+      cold: {
+        text: '“Freezing. I lent my red scarf to someone in spring and never saw it again. Hoo, hoo.”',
+        choices: [{ label: '“I’ll keep an eye out.”', next: 'bye' }],
+      },
+      bye: { text: 'Hoot turns her great eyes back to the hills.', choices: [] },
+    },
+  },
+  grandad: {
+    speaker: 'Grandad Newt',
+    open(state) {
+      if (state.flags.grandadAwake) {
+        return {
+          text: '“Ninety winters I slept through the song. Not this one! Off you go, courier — I’ll be on the stairs.”',
+          choices: [{ label: '“See you at the Oak!”', next: 'bye' }],
+        };
+      }
+      return {
+        text: '“Zzz… hard a-port… zzz… more flour, lads… zzz…” He is talking in his sleep.',
+        choices: [
+          { label: 'Shake him gently', next: 'shake' },
+          { label: 'Let him sleep', next: 'bye' },
+        ],
+      };
+    },
+    nodes: {
+      shake: {
+        text: '“Mmf. Wake me when the kettle’s on.” He rolls over. Something strong to drink might do it — the tea room brews nettle.',
+        choices: [{ label: '“I’ll be back.”', next: 'bye' }],
+      },
+      bye: { text: 'Grandad snores on, his nightcap bobble twitching.', choices: [] },
+    },
+  },
+  snail: {
+    speaker: 'Sheldon the lantern snail',
+    open(state) {
+      if (state.flags.snailFed) {
+        return {
+          text: '“Mmm, honey. I’ve sent my cousins up the hollow stairs — no mouse will trip tonight.”',
+          choices: [{ label: '“Thank you, Sheldon!”', next: 'bye' }],
+        };
+      }
+      return {
+        text: '“Evening, courier. I’ve been crossing this cap since Tuesday. Hungry work. Is that honey I smell from the bakery?”',
+        choices: [
+          { label: '“Where are you going?”', next: 'where' },
+          { label: '“I’ll see what I can do.”', next: 'bye' },
+        ],
+      };
+    },
+    nodes: {
+      where: {
+        text: '“To the music box, of course. Everyone goes. I set off early — last year I arrived for the spring song.”',
+        choices: [{ label: '“See you there.”', next: 'bye' }],
+      },
+      bye: { text: 'Sheldon slides on, one inch at a time.', choices: [] },
+    },
+  },
+};
+
+// Walk a dialogue: returns {text, choices} for the current node.
+// `node` is 'open' or a node id; applying a node sets flags and memory.
+export function dialogueStep(tree, node, state) {
+  if (node === 'open') return tree.open(state);
+  const n = tree.nodes[node];
+  if (!n) return { text: '', choices: [] };
+  if (n.set) Object.assign(state.flags, n.set);
+  if (n.remember && !state.memory.bramble.includes(n.remember)) state.memory.bramble.push(n.remember);
+  return { text: n.text, choices: n.choices || [] };
+}
