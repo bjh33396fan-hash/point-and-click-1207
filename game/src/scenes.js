@@ -1,4 +1,4 @@
-// ROLE: the places — one row per scene (13) : name, sky, ground, exits, where Pip stands.
+// ROLE: the places — one row per scene (15) : name, sky, ground, exits, where Pip stands.
 // Adding a scene is adding a row here plus its hotspots; painters read the row.
 // An exit with `needs` stays shut until that flag is set and says its lockedLine.
 export const SCENES = {
@@ -14,6 +14,19 @@ export const SCENES = {
       { label: 'Up to the Oak Door →', to: 'oakdoor', x: 1100, y: 420, w: 170, h: 120 },
       { label: '← Willow Stream', to: 'willow', x: 10, y: 440, w: 150, h: 90 },
       { label: 'Acorn Post Office ↑', to: 'postoffice', x: 1100, y: 300, w: 170, h: 100 },
+      { label: 'Home to Mum’s burrow ↓', to: 'home', x: 900, y: 530, w: 190, h: 96 },
+    ],
+  },
+  home: {
+    id: 'home',
+    name: 'Mum’s Burrow',
+    tag: 'MUM’S BURROW',
+    sky: { top: '#3a2418', mid: '#5a3a26', low: '#7a5034', moonX: 640, moonY: 100 }, // indoors; painted over by the burrow walls
+    groundY: 500,
+    ground: 'planks',
+    pipStart: { x: 300, y: 572 },
+    exits: [
+      { label: '↑ Back to the market', to: 'market', x: 10, y: 420, w: 200, h: 120 },
     ],
   },
   postoffice: {
@@ -107,6 +120,19 @@ export const SCENES = {
       { label: '← Back to the market', to: 'market', x: 10, y: 430, w: 180, h: 120 },
       { label: 'Into the hollow ↑', to: 'hollow', x: 560, y: 120, w: 170, h: 110, needs: 'doorOpen' },
       { label: 'Hill Road →', to: 'hillroad', x: 1170, y: 470, w: 110, h: 110 },
+      { label: 'Root Library ↓', to: 'library', x: 560, y: 536, w: 190, h: 96 },
+    ],
+  },
+  library: {
+    id: 'library',
+    name: 'The Root Library',
+    tag: 'THE ROOT LIBRARY',
+    sky: { top: '#3a2418', mid: '#5a3a26', low: '#7a5034', moonX: 990, moonY: 96 }, // under the Oak's roots; painted over by the earth walls
+    groundY: 500,
+    ground: 'planks',
+    pipStart: { x: 300, y: 570 },
+    exits: [
+      { label: '↑ Back up to the Oak Door', to: 'oakdoor', x: 10, y: 430, w: 220, h: 120 },
     ],
   },
   hillroad: {
@@ -175,5 +201,5 @@ export const SCENES = {
   },
 };
 
-export const SCENE_ORDER = ['market', 'postoffice', 'willow', 'pond', 'beetree', 'mill', 'loft', 'oakdoor', 'hillroad', 'nutstore', 'falls', 'hollow', 'crown'];
+export const SCENE_ORDER = ['market', 'home', 'postoffice', 'willow', 'pond', 'beetree', 'mill', 'loft', 'oakdoor', 'library', 'hillroad', 'nutstore', 'falls', 'hollow', 'crown'];
 export const SCENE_COUNT = SCENE_ORDER.length;

@@ -1,4 +1,4 @@
-// ROLE: what happens when you use an item on a hotspot — the puzzle answers (78 combos).
+// ROLE: what happens when you use an item on a hotspot — the puzzle answers (90 combos).
 // Puzzles are solved from the story, not by combining everything with everything:
 // each combo names its own result, and a wrong pair answers with a story line
 // instead of a generic "that doesn't work".
@@ -423,6 +423,47 @@ export const COMBOS = [
   },
   { item: 'chime', target: 'box', ok: 'The chime tinkles at the box. Lovely — but it belongs on the Frozen Falls.', set: {}, takeItem: false },
   { item: 'specs', target: 'owl', ok: 'Hoot peers through them. “I see perfectly in the dark, dear. Somebody near the falls doesn’t.”', set: {}, takeItem: false },
+  // The Root Library: Inkwell's quill, then Mum's page in the Book of the Wood.
+  {
+    item: 'quill', target: 'inkwell',
+    ok: '“My quill!” Inkwell slides out a yellowed page. “Your mum’s last round, Pip. She asked me to keep it for the night you carried the satchel.”',
+    set: { inkwellQuill: true, hasQuill: false },
+    takeItem: true,
+    give: 'page',
+    log: 'Quill back to Inkwell — got Mum’s page.',
+  },
+  {
+    item: 'page', target: 'book',
+    ok: 'Pip tucks Mum’s page back in the Book and opens a fresh one beside it. Inkwell writes: “ACORN POST — PIP — FIRST WINTER.”',
+    set: { bookOpen: true },
+    takeItem: true,
+    log: 'Pip’s own page begun in the Book of the Wood.',
+  },
+  { item: 'quill', target: 'book', ok: 'Only Inkwell writes in the Book. Give the quill back to him.', set: {}, takeItem: false },
+  { item: 'page', target: 'inkwell', ok: 'Inkwell smiles. “Not to me, dear — it goes in the Book, beside the page you’ll write tonight.”', set: {}, takeItem: false },
+  { item: 'quill', target: 'owl', ok: 'Hoot blinks at the feather. “One of mine, from spring! Inkwell cut it for a quill — he’ll be lost without it.”', set: {}, takeItem: false },
+  // Mum's Burrow: the wood's kindling for Mum's cold hearth, then Mum's seal on Pip's page.
+  {
+    item: 'kindling', target: 'hearth',
+    ok: 'Pip lays the pine on the ashes and blows. The fire catches; Mum holds her paws to it, then presses her old brass seal into Pip’s: “It sealed thirty winters of my pages. Seal yours with it.”',
+    set: { hearthLit: true, hasKindling: false },
+    takeItem: true,
+    give: 'seal',
+    log: 'Lit Mum’s hearth — got Mum’s seal.',
+  },
+  {
+    item: 'seal', target: 'book',
+    needs: 'bookOpen',
+    ok: 'Inkwell warms the wax at a reading candle, and Pip presses Mum’s seal under the new page: the same little acorn as on thirty winters of hers.',
+    set: { mumSeal: true },
+    takeItem: true,
+    log: 'Mum’s seal pressed on Pip’s page.',
+  },
+  { item: 'seal', target: 'book', ok: 'Mum’s seal goes under Pip’s own page — and there is no page yet. Inkwell can’t write without his quill.', set: {}, takeItem: false },
+  { item: 'kindling', target: 'mum', ok: '“Not for me, love — for the hearth. I’ll sit right here and watch you light it.”', set: {}, takeItem: false },
+  { item: 'seal', target: 'mum', ok: 'Mum folds Pip’s paw back over it. “It’s yours now. It goes in the Book, under your name.”', set: {}, takeItem: false },
+  { item: 'seal', target: 'inkwell', ok: 'Inkwell turns it in the candlelight. “Moss’s acorn seal! Press it in the Book yourself, Pip — under your own page.”', set: {}, takeItem: false },
+  { item: 'kindling', target: 'stove', ok: 'Newt’s stove is roaring already. This pine has a tag on it: FOR MOSS.', set: {}, takeItem: false },
   // Wrong pairs that still answer with the story.
   { item: 'mittens', target: 'owl', ok: 'Hoot looks at the tiny mittens. “Six fingers? Those are for a bee, dear.”', set: {}, takeItem: false },
   { item: 'mittens', target: 'hazel', ok: 'Hazel laughs. “Far too small for me. Try the Bee Tree.”', set: {}, takeItem: false },

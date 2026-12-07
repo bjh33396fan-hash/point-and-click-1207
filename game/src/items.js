@@ -1,5 +1,5 @@
 // ROLE: the things Pip carries — one row per item: name, icon drawing, blurb.
-// 28 items. The satchel strip shows each item's icon and name. Pip starts
+// 32 items. The satchel strip shows each item's icon and name. Pip starts
 // with five letters (magpie, Mrs Beetle, Newt, Queen Clover, Hazel), finds a
 // sixth in a bottle on the Lily Pond, and the Oak parcel waits in the Acorn
 // Post box; delivering them earns the pin, the crank, Newt's cider, a wax
@@ -9,7 +9,9 @@
 // honey cake for Sheldon, a mill chestnut for Bramble, a candle in the Oak's
 // knot-hole) unlock the hidden one. Salt, a reed, a glowcap and a stamp open
 // the new ways; at the Frozen Falls, Tumble the mole's lost spectacles earn
-// his ice chime. Everything is earned from the story, not combined blindly.
+// his ice chime; in the Root Library, Inkwell's lost quill earns Mum's page
+// for the Book of the Wood; and the wood's kindling for Mum's cold hearth
+// earns Mum's own brass seal, to press under Pip's page. Everything is earned from the story, not combined blindly.
 import { inkLine, inkShape, mulberry32 } from './ink.js';
 import { PAL } from './config.js';
 
@@ -337,6 +339,68 @@ export const ITEMS = {
       ctx.restore();
     },
   },
+  quill: {
+    id: 'quill', name: 'Feather quill', uses: 1,
+    blurb: 'A long owl feather, cut to a nib and stained blue-black at the tip. It smells of ink and old paper.',
+    draw(ctx, x, y, s, rnd) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(-0.7);
+      ctx.beginPath(); ctx.moveTo(-18, 0); ctx.quadraticCurveTo(0, -9, 20, -2); ctx.quadraticCurveTo(0, 8, -18, 0); ctx.closePath();
+      ctx.fillStyle = '#efe6d2'; ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.strokeStyle = 'rgba(110,90,60,0.7)'; ctx.lineWidth = 0.9;
+      for (let k = -2; k < 4; k++) { ctx.beginPath(); ctx.moveTo(k * 5, -1); ctx.lineTo(k * 5 + 3, -5); ctx.moveTo(k * 5, 0); ctx.lineTo(k * 5 + 3, 4); ctx.stroke(); }
+      ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.4;
+      inkLine(ctx, [[-24, 2], [-18, 0]], rnd, 0.1);
+      ctx.fillStyle = '#2a3a6a'; ctx.beginPath(); ctx.arc(-24, 2, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    },
+  },
+  page: {
+    id: 'page', name: 'Mum’s page', uses: 1,
+    blurb: 'A yellowed page from the Book of the Wood in Mum’s round hand: her last first-snow round, and at the bottom, “Your turn, Pip.”',
+    draw(ctx, x, y, s, rnd) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      inkShape(ctx, [[-12, -15], [12, -15], [13, 15], [-13, 15]], rnd, '#f1e2b8', PAL.ink, 0.4, 1.6);
+      ctx.strokeStyle = 'rgba(80,60,40,0.7)'; ctx.lineWidth = 1;
+      for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.moveTo(-8, -9 + k * 4.5); ctx.lineTo(8 - (k % 2) * 4, -9 + k * 4.5); ctx.stroke(); }
+      ctx.fillStyle = '#c23a2e'; ctx.beginPath(); ctx.arc(6, 10, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    },
+  },
+  kindling: {
+    id: 'kindling', name: 'Mum’s kindling', uses: 1,
+    blurb: 'Dry pine, tied with red string. The tag: FOR MOSS — WITH THANKS FOR 30 WINTERS. Mum’s hearth has been cold all week.',
+    draw(ctx, x, y, s, rnd) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(-0.25);
+      for (let k = 0; k < 5; k++) {
+        ctx.fillStyle = ['#a8743f', '#8a5a32', '#c08a52'][k % 3];
+        ctx.fillRect(-17, -9 + k * 4, 34, 3.6);
+        ctx.strokeStyle = PAL.ink; ctx.lineWidth = 0.9; ctx.strokeRect(-17, -9 + k * 4, 34, 3.6);
+      }
+      ctx.strokeStyle = '#4a6a3a'; ctx.lineWidth = 1;
+      for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-15 + k * 3, -9); ctx.lineTo(-19 + k * 3, -15); ctx.stroke(); }
+      ctx.strokeStyle = '#c23a2e'; ctx.lineWidth = 2;
+      inkLine(ctx, [[-5, -11], [-5, 12]], rnd, 0.2); inkLine(ctx, [[6, -11], [6, 12]], rnd, 0.2);
+      inkShape(ctx, [[10, 8], [20, 6], [21, 13], [11, 15]], rnd, '#f6efdc', PAL.ink, 0.1, 1);
+      ctx.restore();
+    },
+  },
+  seal: {
+    id: 'seal', name: 'Mum’s seal', uses: 1,
+    blurb: 'Mum’s brass courier seal, worn smooth: a little acorn. It sealed thirty winters of her pages in the Book of the Wood.',
+    draw(ctx, x, y, s, rnd) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      // A turned wooden handle on a brass foot, and a red wax acorn beside it.
+      ctx.beginPath(); ctx.moveTo(-6, -2); ctx.quadraticCurveTo(-9, -12, -4, -18); ctx.quadraticCurveTo(0, -22, 4, -18); ctx.quadraticCurveTo(9, -12, 6, -2); ctx.closePath();
+      ctx.fillStyle = '#8a5a32'; ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,220,170,0.6)'; ctx.fillRect(-3, -16, 2, 12);
+      inkShape(ctx, [[-9, -2], [9, -2], [11, 6], [-11, 6]], rnd, '#d9a23a', PAL.ink, 0.1, 1.5);
+      ctx.fillStyle = '#fff4c8'; ctx.fillRect(-7, 0, 3, 3);
+      ctx.fillStyle = '#b8322a'; ctx.beginPath(); ctx.arc(10, 13, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = '#7a1a14'; ctx.beginPath(); ctx.ellipse(10, 14, 2.4, 3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(8, 9.5, 4, 1.6);
+      ctx.restore();
+    },
+  },
   parcel: {
     id: 'parcel', name: 'Oak parcel', uses: 1,
     blurb: 'The last parcel in the Acorn Post box: “For the Old Oak — open at first snow.” It ticks faintly.',
@@ -367,7 +431,7 @@ function drawLetter(ctx, x, y, s, rnd, inkColour) {
 }
 
 export const ITEM_ORDER = ['letterMagpie', 'letterBeetle', 'letterNewt', 'letterBee', 'letterHazel', 'bottle', 'oil', 'pin', 'key', 'crank', 'cup', 'snowdrop', 'parcel', 'scarf', 'cake', 'chestnut', 'tea',
-  'mittens', 'stamp', 'salt', 'berries', 'reed', 'glowcap', 'candle', 'honeypot', 'walnut', 'specs', 'chime'];
+  'mittens', 'stamp', 'salt', 'berries', 'reed', 'glowcap', 'candle', 'honeypot', 'walnut', 'specs', 'chime', 'quill', 'page', 'kindling', 'seal'];
 export const SATCHEL_SLOTS = 9; // empty slots drawn so the satchel reads as a bag with room
 
 // Satchel slot geometry, shared by ui.js and input.js: icon on top, name below.

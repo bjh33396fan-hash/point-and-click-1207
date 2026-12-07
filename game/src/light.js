@@ -20,6 +20,8 @@ const KEY = {
   hillroad:   { x: 640, y: 90,  c: '220,225,255', a: 0.12, r: 620 },
   nutstore:   { x: 640, y: 260, c: '255,190,110', a: 0.2, r: 520 },
   falls:      { x: 1060, y: 96, c: '214,232,255', a: 0.16, r: 640 },
+  library:    { x: 610, y: 210, c: '255,196,110', a: 0.26, r: 560 },
+  home:       { x: 410, y: 400, c: '255,176,96', a: 0.3, r: 640 },
 };
 export function keyLight(sceneId) { return KEY[sceneId] || { x: 640, y: 120, c: '255,220,170', a: 0.14, r: 560 }; }
 

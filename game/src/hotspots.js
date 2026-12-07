@@ -1,10 +1,20 @@
-// ROLE: the things you can point at — one row per hotspot (101 rows across 13 scenes): scene, shape, verb, line.
+// ROLE: the things you can point at — one row per hotspot (117 rows across 15 scenes): scene, shape, verb, line.
 // Verbs: LOOK (a line of description) · USE (do it, maybe with a selected item)
 // TALK (an NPC answers, and remembers) · TAKE (pick it up).
 // `when` is a flag test: 'flag' shows the hotspot only while set, '!flag' only
 // while unset. `lockedWhen` gates the action behind what someone told Pip.
 export const HOTSPOTS = [
   // ---- The Acorn Post Office ----
+  {
+    id: 'kindlingparcel', scene: 'postoffice', kind: 'use', verb: 'TAKE', label: 'Parcel for Moss',
+    shape: { type: 'rect', x: 906, y: 486, w: 120, h: 140 },
+    markDy: -40,
+    when: '!hearthLit',
+    look: 'On top of the parcel stack, a bundle of dry pine tied with red string. The tag says FOR MOSS — WITH THANKS FOR 30 WINTERS.',
+    take: 'kindling',
+    takeLine: 'Pine kindling for Mum, left by the whole wood. Her hearth has been cold all week — this one is Pip’s to deliver.',
+    emptyLine: 'Just parcels for the morning round now.',
+  },
   {
     id: 'lostbox', scene: 'postoffice', kind: 'use', verb: 'TAKE', label: 'Lost property',
     shape: { type: 'rect', x: 960, y: 390, w: 160, h: 110 },
@@ -26,7 +36,7 @@ export const HOTSPOTS = [
   {
     id: 'postmap', scene: 'postoffice', kind: 'use', verb: 'LOOK', label: 'Map of the wood',
     shape: { type: 'rect', x: 820, y: 90, w: 300, h: 210 },
-    look: 'Every stop on Pip’s round: market, post office, willow, pond, Bee Tree, mill, loft, Oak door, hill road, nut store, hollow and crown. Twelve places, one night.',
+    look: 'Every stop on Pip’s round: market, Mum’s burrow, post office, willow, pond, Bee Tree, mill, loft, Oak door, Root Library, hill road, nut store, Frozen Falls, hollow and crown. Fifteen places, one night.',
   },
   {
     id: 'pigeonholes', scene: 'postoffice', kind: 'use', verb: 'LOOK', label: 'Pigeonholes',
@@ -189,7 +199,7 @@ export const HOTSPOTS = [
   {
     id: 'snowbank', scene: 'falls', kind: 'use', verb: 'TAKE', label: 'Glint in the snowbank',
     shape: { type: 'rect', x: 110, y: 450, w: 170, h: 50 },
-    when: '!hasSpecs',
+    when: '!moleSees',
     look: 'Something round and brass glints in the snow.',
     take: 'specs',
     takeLine: 'A pair of round brass spectacles, half buried. Somebody here must be squinting.',
@@ -214,6 +224,92 @@ export const HOTSPOTS = [
     id: 'icicles', scene: 'falls', kind: 'use', verb: 'LOOK', label: 'Icicles', minor: true,
     shape: { type: 'rect', x: 336, y: 120, w: 230, h: 70 },
     look: 'A fringe of icicles along the cliff, each one longer than Pip.',
+  },
+  // ---- Mum's Burrow ----
+  {
+    id: 'mum', scene: 'home', kind: 'talk', verb: 'TALK', label: 'Mum',
+    shape: { type: 'rect', x: 772, y: 320, w: 150, h: 200 },
+    markDy: -104,
+    look: 'Moss, Pip’s mum: thirty first snows on the Acorn Post round, and paws too stiff this winter to carry the satchel.',
+  },
+  {
+    id: 'hearth', scene: 'home', kind: 'use', verb: 'USE', label: 'The hearth',
+    shape: { type: 'rect', x: 300, y: 250, w: 220, h: 240 },
+    markDy: -30,
+    look: 'The hearth Pip grew up beside, gone to grey ash. Mum couldn’t carry the kindling home this year.',
+    after: { flag: 'hearthLit', line: 'The fire crackles in the old stones again. The whole burrow smells of birch bark and Mum’s mint tea.' },
+  },
+  {
+    id: 'notches', scene: 'home', kind: 'use', verb: 'LOOK', label: 'Notches by the door',
+    shape: { type: 'rect', x: 222, y: 230, w: 54, h: 250 },
+    look: 'Thirty little notches cut in the door post, one for every first snow Mum carried the post. Low down, a fresh pencil line: PIP, this autumn.',
+  },
+  {
+    id: 'pipbed', scene: 'home', kind: 'use', verb: 'LOOK', label: 'Pip’s little bed',
+    shape: { type: 'rect', x: 1074, y: 404, w: 190, h: 110 },
+    look: 'Pip’s bed under the round window. The quilt is stitched from thirty winters of Mum’s old envelopes, every stamp still on.',
+  },
+  {
+    id: 'mantel', scene: 'home', kind: 'use', verb: 'LOOK', label: 'Mum’s mantel', minor: true,
+    shape: { type: 'rect', x: 290, y: 176, w: 240, h: 64 },
+    look: 'A painted acorn of young Moss with her first satchel, a cracked cup of pencils and an empty brass seal box.',
+  },
+  {
+    id: 'homewindow', scene: 'home', kind: 'use', verb: 'LOOK', label: 'Round window', minor: true,
+    shape: { type: 'rect', x: 580, y: 60, w: 140, h: 120 },
+    look: 'Snow-light over the market. From here Mum used to watch for the Oak to light up on first-snow night.',
+  },
+  {
+    id: 'coathooks', scene: 'home', kind: 'use', verb: 'LOOK', label: 'Coat hooks', minor: true,
+    shape: { type: 'rect', x: 40, y: 150, w: 150, h: 100 },
+    look: 'Mum’s old blue courier coat, patched at both elbows, and an empty hook where her satchel hung for thirty winters.',
+  },
+  {
+    id: 'knitting', scene: 'home', kind: 'use', verb: 'LOOK', label: 'Knitting basket', minor: true,
+    shape: { type: 'rect', x: 940, y: 470, w: 110, h: 70 },
+    look: 'Half a red scarf on the needles — the same red as Pip’s. Mum knits one every winter, for whoever is out in the cold.',
+  },
+  // ---- The Root Library ----
+  {
+    id: 'inkwell', scene: 'library', kind: 'talk', verb: 'TALK', label: 'Inkwell the hedgehog',
+    shape: { type: 'rect', x: 790, y: 340, w: 150, h: 170 },
+    markDy: -96,
+    look: 'Inkwell the hedgehog, keeper of the Book of the Wood, patting his pockets for something.',
+  },
+  {
+    id: 'book', scene: 'library', kind: 'use', verb: 'USE', label: 'The Book of the Wood',
+    shape: { type: 'rect', x: 470, y: 290, w: 200, h: 160 },
+    markDy: -40,
+    look: 'The Book of the Wood, open on its root lectern: every first snow, every courier, every kindness, in a hundred hands.',
+  },
+  {
+    id: 'quillroots', scene: 'library', kind: 'use', verb: 'TAKE', label: 'Feather in the roots',
+    shape: { type: 'rect', x: 1060, y: 250, w: 150, h: 80 },
+    when: '!inkwellQuill',
+    look: 'A long pale feather, caught in the roots of the ceiling, its tip dark with ink.',
+    take: 'quill',
+    takeLine: 'An owl feather cut to a quill, its nib still wet. Somebody here writes with this.',
+    emptyLine: 'Just roots now, and a blue-black drip of ink.',
+  },
+  {
+    id: 'courierledgers', scene: 'library', kind: 'use', verb: 'LOOK', label: 'Couriers’ shelf',
+    shape: { type: 'rect', x: 60, y: 120, w: 250, h: 150 },
+    look: 'Thin ledgers stamped with acorns: every Acorn Post courier there has ever been. The newest says MOSS · 30 WINTERS. Mum.',
+  },
+  {
+    id: 'rootwindow', scene: 'library', kind: 'use', verb: 'LOOK', label: 'Root window', minor: true,
+    shape: { type: 'rect', x: 860, y: 60, w: 170, h: 120 },
+    look: 'A round window up at moss level. Boots of passing beetles, and the first flakes drifting past the moon.',
+  },
+  {
+    id: 'readingcandles', scene: 'library', kind: 'use', verb: 'LOOK', label: 'Reading candles', minor: true,
+    shape: { type: 'rect', x: 690, y: 200, w: 90, h: 120 },
+    look: 'Bee Tree beeswax, a gift from Queen Clover every autumn. The library smells of honey and old paper.',
+  },
+  {
+    id: 'librarymap', scene: 'library', kind: 'use', verb: 'LOOK', label: 'Inkwell’s map', minor: true,
+    shape: { type: 'rect', x: 340, y: 120, w: 110, h: 120 },
+    look: 'The wood in brown ink, fifteen places, with a dotted line for the courier’s round. Someone has drawn a tiny mouse at the start — beside a burrow marked MUM.',
   },
   // ---- Hazel's Nut Store ----
   {

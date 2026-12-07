@@ -7,9 +7,9 @@ import { ITEMS, slotRect, drawItemIcon, SATCHEL_SLOTS, ITEM_ORDER } from './item
 import { SCENE_COUNT } from './scenes.js';
 // People who answer Pip, each with a dialogue tree: Bramble, the magpie, Newt,
 // Mrs Beetle, Hoot the owl, Sheldon the lantern snail, Grandad Newt, Queen
-// Clover the bee, Hazel the squirrel and Tumble the mole. Endings: the table ENDINGS below
-// (six ways the song can play) plus the snow coming first.
-const CHARACTER_COUNT = 10;
+// Clover the bee, Hazel the squirrel, Tumble the mole, Inkwell the hedgehog and Mum. Endings: the table ENDINGS below
+// (eight ways the song can play) plus the snow coming first.
+const CHARACTER_COUNT = 12;
 // Puzzles, counted from the data: every item use that changes the story
 // (COMBOS rows that set flags), every action gated behind what someone told
 // Pip (lockedWhen), and the button hunt.
@@ -23,7 +23,7 @@ import { HOTSPOTS } from './hotspots.js';
 import { drawSnail } from './painters.js';
 import { DEEDS, deedText } from './memories.js';
 import { sparkle, mulberry32 } from './ink.js';
-import { drawToad, drawMagpie, drawNewt, drawBeetle, drawOwl, drawGrandad, drawSquirrel, drawBee, drawMole } from './characters.js';
+import { drawToad, drawMagpie, drawNewt, drawBeetle, drawOwl, drawGrandad, drawSquirrel, drawBee, drawMole, drawHedgehog, drawMum } from './characters.js';
 
 // The round's tallies, shared by the goal chip and the win card.
 export function tally(f) {
@@ -38,16 +38,20 @@ export function tally(f) {
 export const POST_TOTAL = 7, KIND_TOTAL = 5, SECRET_TOTAL = 3;
 
 // The ways the winter song can end, best first: the first row whose test
-// passes is the ending shown. The snow coming first is the seventh ending.
+// passes is the ending shown. The snow coming first is the ninth ending.
 export const ENDINGS = [
-  { title: 'SECRET ENDING · THE WHOLE WOOD SINGS', line: 'Every stair lit, every window glowing, every paw warm, every friend here. The wood will remember this snow.',
-    test: (t) => t.post === POST_TOTAL && t.kind === KIND_TOTAL && t.secrets === SECRET_TOTAL },
+  { title: 'SECRET ENDING · THE WHOLE WOOD SINGS', line: 'Every stair lit, every paw warm, every friend here — and Mum beside Pip, hearing her satchel come home.',
+    test: (t, state) => t.post === POST_TOTAL && t.kind === KIND_TOTAL && t.secrets === SECRET_TOTAL && state.flags.hearthLit && state.flags.mumSeal },
   { title: 'A PERFECT ROUND', line: 'Every letter read, every friend warm. The box plays under its new star, and nobody in the wood was forgotten.',
     test: (t) => t.post === POST_TOTAL && t.kind === KIND_TOTAL },
+  { title: 'TWO PAGES, SIDE BY SIDE', line: 'Every letter delivered, and Mum’s acorn seal under Pip’s first page: thirty winters, then one more.',
+    test: (t, state) => t.post === POST_TOTAL && state.flags.mumSeal },
   { title: 'THE LAST LETTER HOME', line: 'All seven deliveries made before the snow — though a few friends in the wood are still cold tonight.',
     test: (t) => t.post === POST_TOTAL },
   { title: 'A WARM WOOD', line: 'Everyone Pip met is warm tonight. Some of the post will have to wait for the spring song.',
     test: (t) => t.kind === KIND_TOTAL },
+  { title: 'HOME BY THE FIRE', line: 'Not every letter got there — but Mum’s hearth is lit, and she hears the song from her chair, mug in paw.',
+    test: (t, state) => state.flags.hearthLit },
   { title: 'THE EARLY SONG', line: 'Pip ran straight for the Oak and the song played long before the snow. The rest of the round can wait for morning.',
     test: (t, state) => state.minutesLeft >= 70 },
   { title: 'THE WINTER SONG PLAYS', line: 'The box plays and every burrow closes its door — but someone in the wood is still waiting on Pip…',
@@ -67,6 +71,8 @@ const PORTRAITS = {
   hazel: (ctx, cx, cy) => drawSquirrel(ctx, cx - 6, cy + 74, 0.62),
   bee: (ctx, cx, cy) => drawBee(ctx, cx, cy + 70, 0.58, false),
   mole: (ctx, cx, cy) => drawMole(ctx, cx - 4, cy + 84, 0.58, true),
+  inkwell: (ctx, cx, cy) => drawHedgehog(ctx, cx + 4, cy + 72, 0.56, false),
+  mum: (ctx, cx, cy) => drawMum(ctx, cx + 34, cy + 104, 0.9, true),
 };
 
 // Every panel the same way: a soft drop shadow, the paper fill with a faint
@@ -323,24 +329,32 @@ export function drawToast(ctx, state) {
 
 // Win card: the ending, drawn low-right so the playing box and its notes show.
 // The first ENDINGS row whose test passes names the ending; the stats line
-// shows how the round went. (The seventh ending, the snow coming first, is
+// shows how the round went. (The ninth ending, the snow coming first, is
 // drawSnowCard below.)
 export function drawWinCard(ctx, state) {
   const t = tally(state.flags);
   const ending = ENDINGS.find((e) => e.test(t, state));
-  panel(ctx, 520, 478, 740, 150, 16);
+  const deeds = (state.deeds || []).length;
+  panel(ctx, 520, 456, 740, 174, 16);
   ctx.fillStyle = PAL.accent; ctx.font = 'bold 26px Georgia, serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(ending.title, 890, 506, 710);
+  ctx.fillText(ending.title, 890, 484, 710);
   ctx.fillStyle = PAL.ink; ctx.font = '17px Georgia, serif';
-  ctx.fillText(ending.line, 890, 538, 710);
-  ctx.font = 'bold 16px Georgia, serif';
-  ctx.fillText(`Post ${t.post}/${POST_TOTAL}  ·  Kindnesses ${t.kind}/${KIND_TOTAL}  ·  Secrets ${t.secrets}/${SECRET_TOTAL}  ·  Chores ${t.chores}/4  ·  Buttons ${t.buttons}/3  ·  ${state.minutesLeft} min to spare`, 890, 568, 710);
+  ctx.fillText(ending.line, 890, 515, 710);
+  // What Pip did, named: in the Book of the Wood beside Mum's page, or simply remembered.
+  ctx.fillStyle = '#8a5a12'; ctx.font = 'italic bold 17px Georgia, serif';
+  ctx.fillText(state.flags.mumSeal
+    ? `Pip’s first page in the Book of the Wood, beside Mum’s, under her acorn seal: ${deeds} of ${DEEDS.length} deeds.`
+    : state.flags.bookOpen
+      ? `Inkwell writes Pip’s first page in the Book of the Wood, beside Mum’s: ${deeds} of ${DEEDS.length} deeds.`
+      : `The wood remembers ${deeds} of ${DEEDS.length} deeds — though nobody wrote them in the Book.`, 890, 544, 710);
+  ctx.fillStyle = PAL.ink; ctx.font = 'bold 16px Georgia, serif';
+  ctx.fillText(`Post ${t.post}/${POST_TOTAL}  ·  Kindnesses ${t.kind}/${KIND_TOTAL}  ·  Secrets ${t.secrets}/${SECRET_TOTAL}  ·  Chores ${t.chores}/4  ·  Buttons ${t.buttons}/3  ·  ${state.minutesLeft} min to spare`, 890, 574, 710);
   ctx.font = 'italic 15px Georgia, serif'; ctx.fillStyle = 'rgba(43,33,34,0.75)';
-  ctx.fillText(`Ending ${ENDINGS.indexOf(ending) + 1} of ${ENDING_COUNT}  ·  Click anywhere to play again.`, 890, 602);
+  ctx.fillText(`Ending ${ENDINGS.indexOf(ending) + 1} of ${ENDING_COUNT}  ·  Click anywhere to play again.`, 890, 606);
 }
 
-// The seventh ending: the first snow fell before the music box played.
+// The ninth ending: the first snow fell before the music box played.
 export function drawSnowCard(ctx, state) {
   ctx.fillStyle = 'rgba(235,240,250,0.35)';
   ctx.fillRect(0, 0, W, SCENE_H);
@@ -350,7 +364,7 @@ export function drawSnowCard(ctx, state) {
   ctx.fillText('THE SNOW CAME FIRST', 640, 270);
   ctx.fillStyle = PAL.ink; ctx.font = '17px Georgia, serif';
   ctx.fillText('Midnight, and the Old Oak is silent. The burrows close their doors in the cold,', 640, 308, 700);
-  ctx.fillText('and Pip curls up in the post box with the last of the post. Next winter, sooner.', 640, 332, 700);
+  ctx.fillText('and Pip curls up in Mum’s old satchel with the last of the post. Next winter, sooner.', 640, 332, 700);
   ctx.font = 'italic 15px Georgia, serif'; ctx.fillStyle = 'rgba(43,33,34,0.75)';
   ctx.fillText('Click anywhere to try again.', 640, 380);
   void state;

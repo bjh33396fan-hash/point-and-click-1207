@@ -1,6 +1,8 @@
-// ROLE: the talking — dialogue trees for all ten characters: Bramble, the magpie, Mrs Beetle, Hoot the owl,
+// ROLE: the talking — dialogue trees for all twelve characters: Bramble, the magpie, Mrs Beetle, Hoot the owl,
 // Sheldon the lantern snail, Grandad Newt (asleep in the mill loft), Newt the
-// miller, Queen Clover the bee, Hazel the squirrel and Tumble the mole. Bramble remembers what Pip did:
+// miller, Queen Clover the bee, Hazel the squirrel, Tumble the mole, Inkwell
+// the hedgehog, keeper of the Book of the Wood, who knew Pip's mum, and Mum
+// herself, Moss, by her cold hearth. Bramble remembers what Pip did:
 // ask about the music box and he tells Pip where the oil and the key are;
 // try the oak door first and he teases Pip for it later.
 export const DIALOGUE = {
@@ -11,7 +13,7 @@ export const DIALOGUE = {
       const m = state.memory.bramble;
       if (!state.flags.metBramble) {
         return {
-          text: '“Pip! First snow at midnight, and the Old Oak’s music box is silent. If it doesn’t play, no burrow will know to close its door.”',
+          text: '“Pip! Your first winter round — your mum carried that satchel thirty snows. First snow at midnight, and the Old Oak’s music box is silent. If it doesn’t play, no burrow will close its door.”',
           choices: [
             { label: '“How do I wake the box?”', next: 'oil' },
             { label: '“How do I get into the oak?”', next: 'door' },
@@ -357,6 +359,90 @@ export const DIALOGUE = {
         choices: [{ label: '“I’ll find your spectacles.”', next: 'bye' }],
       },
       bye: { text: 'Tumble goes back to tapping the ice, by feel.', choices: [] },
+    },
+  },
+  inkwell: {
+    speaker: 'Inkwell the hedgehog',
+    open(state) {
+      if (state.flags.bookOpen) {
+        return {
+          text: '“Your page is open beside your mum’s, Pip. Go on — every kindness you do tonight, I’ll write down. That’s how a wood remembers.”',
+          choices: [
+            { label: '“Will you come and hear the song?”', next: 'song' },
+            { label: '“I’d better run.”', next: 'bye' },
+          ],
+        };
+      }
+      if (state.flags.inkwellQuill) {
+        return {
+          text: '“Put your mum’s page back in the Book, dear, and we’ll start yours beside it.”',
+          choices: [{ label: '“Right away.”', next: 'bye' }],
+        };
+      }
+      return {
+        text: '“Pip! Moss’s little one, with her satchel. Tonight’s your first first-snow round — and I’ve lost my quill. If nothing is written down, the wood forgets.”',
+        choices: [
+          { label: '“What is this place?”', next: 'book' },
+          { label: '“I’ll find your quill.”', next: 'bye' },
+        ],
+      };
+    },
+    nodes: {
+      book: {
+        text: '“The Book of the Wood. Every first snow, every courier’s round. Your mum’s thirty winters are in here. Her last page is waiting for you.”',
+        choices: [{ label: '“I’ll find your quill.”', next: 'bye' }],
+      },
+      song: {
+        text: '“Wouldn’t miss it. Someone has to write down how it sounded.”',
+        choices: [{ label: '“See you in the hollow.”', next: 'bye' }],
+      },
+      bye: { text: 'Inkwell goes back to patting his pockets, muttering about feathers.', choices: [] },
+    },
+  },
+  mum: {
+    speaker: 'Mum',
+    open(state) {
+      if (state.flags.mumSeal) {
+        return {
+          text: '“My seal, under your name, in the Book. I knew you’d carry it further than I ever did. Go on, love — the Oak is waiting.”',
+          choices: [
+            { label: '“Will you come and hear it?”', next: 'come' },
+            { label: '“Back soon, Mum.”', next: 'bye' },
+          ],
+        };
+      }
+      if (state.flags.hearthLit) {
+        return {
+          text: '“Warm as a nest again. Keep my seal safe, Pip — Inkwell keeps the Book under the Oak’s roots. Your page goes beside mine.”',
+          choices: [
+            { label: '“Will you come and hear the song?”', next: 'come' },
+            { label: '“I’ll press it in the Book.”', next: 'bye' },
+          ],
+        };
+      }
+      return {
+        text: '“Pip! In my old satchel — let me look at you. Mind the cold, love, the fire’s gone out. My paws are too stiff to carry wood home this year.”',
+        choices: [
+          { label: '“Mum, is it scary, the first snow round?”', next: 'first' },
+          { label: '“Why did you stop carrying the post?”', next: 'paws' },
+          { label: '“I’ll warm the house, Mum.”', next: 'bye' },
+        ],
+      };
+    },
+    nodes: {
+      first: {
+        text: '“My first, I cried at every door. Then old Bramble gave me cider, and the magpie gave me cheek, and by midnight the whole wood knew my name. They’ll know yours.”',
+        choices: [{ label: '“I won’t let them down.”', next: 'bye' }],
+      },
+      paws: {
+        text: '“Thirty first snows, love. The satchel was always going to be yours — I only hoped for one more winter. Now I get to hear about it instead.”',
+        choices: [{ label: '“I’ll tell you every stop.”', next: 'bye' }],
+      },
+      come: {
+        text: '“Up all those Oak stairs? For my Pip’s first song — just try and stop me. Save me a place at the front.”',
+        choices: [{ label: '“Right beside me.”', next: 'bye' }],
+      },
+      bye: { text: 'Mum tucks Pip’s scarf in tighter, the way she always has.', choices: [] },
     },
   },
   snail: {

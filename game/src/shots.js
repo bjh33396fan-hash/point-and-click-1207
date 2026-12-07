@@ -1,10 +1,12 @@
-// ROLE: the four staged frames — ?shot=cover|beetree|falls|win (plus willow, door, hollow, mill, loft, crown, beetle, hillroad, nutstore, postoffice, pond and snow, only for checking) puts the game in
+// ROLE: the four staged frames — ?shot=cover|beetree|homewarm|win (plus willow, door, hollow, mill, loft, crown, beetle, falls, hillroad, nutstore, postoffice, pond, home, library and snow, only for checking) puts the game in
 // the exact state a screenshot needs (real game state, never a mock render).
 // The cover shows the whole promise at once: Bramble remembering that Pip put
-// the magpie's post first and telling Pip where the key is, seven things in
+// the magpie's post first, just like Pip's mum, and telling Pip where the key is, seven things in
 // the satchel, the market hotspots marked, the wood's deed list; the second
 // frame is the Bee Tree, Queen Clover remembering the lily-pad crossing; the
-// third the Frozen Falls ringing, Tumble the mole remembering his spectacles.
+// third Mum's burrow, her hearth lit again with the wood's kindling and Mum
+// giving Pip her acorn seal for the Book of the Wood; the fourth the ending
+// card, exactly as the self-play run reaches it (all 25 deeds, 16 minutes to spare).
 import { DIALOGUE, dialogueStep } from './dialogue.js';
 import { recall } from './memories.js';
 
@@ -21,7 +23,7 @@ export function applyShot(state, name) {
     // The market, mid-round: the magpie's letter delivered (she paid in a
     // silver pin), oil from the drawer, Mrs Beetle's letter still to go.
     state.scene = 'market';
-    state.minutesLeft = 138;
+    state.minutesLeft = 176;
     state.inventory = ['letterBeetle', 'letterBee', 'letterHazel', 'oil', 'pin', 'cup', 'snowdrop'];
     state.selected = 'oil';
     Object.assign(state.flags, { askedBox: true, hasOil: true, hasPin: true, magpieLetter: true, newtLetter: true, hasCup: true, hasSnowdrop: true });
@@ -108,15 +110,17 @@ export function applyShot(state, name) {
   } else if (name === 'beetree') {
     // The Bee Tree, across the poled lily pads: Queen Clover shivering on her
     // step, telling Pip where her mittens went; her letter and the bottle
-    // letter in the satchel.
+    // letter in the satchel — exactly where the ?play=1 route stands on
+    // arriving (168 minutes left; a minute spent saying hello).
     state.scene = 'beetree';
-    state.minutesLeft = 112;
-    state.inventory = ['letterBeetle', 'letterHazel', 'letterBee', 'tea', 'pin', 'cup', 'mittens', 'bottle', 'glowcap'];
+    state.minutesLeft = 167;
+    state.inventory = ['letterBeetle', 'letterBee', 'letterHazel', 'tea', 'pin', 'mittens', 'cup', 'bottle', 'glowcap'];
     state.selected = 'mittens';
-    Object.assign(state.flags, { askedBox: true, hasPin: true, hasTea: true, magpieLetter: true, newtLetter: true, hasMittens: true, hasReed: true, padBridge: true, hasBottle: true, hasGlowcap: true });
+    Object.assign(state.flags, { askedBox: true, hasPin: true, hasTea: true, magpieLetter: true, newtLetter: true, hasMittens: true, hasReed: true, padBridge: true, hasBottle: true, hasGlowcap: true,
+      hasCake: true, snailFed: true, button1: true, metBramble: true });
     state.pip = { x: 500, y: 506, face: 1 };
     state.log.push({ text: 'Lily-pad bridge made.' });
-    state.deeds = ['newtLetter', 'magpieLetter'];
+    state.deeds = ['snailFed', 'magpieLetter', 'newtLetter'];
     // Queen Clover remembers how Pip got here: poling over the lily pads.
     const tree = DIALOGUE.bee;
     const step = dialogueStep(tree, 'open', state);
@@ -141,6 +145,21 @@ export function applyShot(state, name) {
     const mo = dialogueStep(mt, 'open', state);
     state.dialogue = recall({ speaker: mt.speaker, tree: 'mole', node: 'open', text: mo.text, choices: mo.choices }, state);
     state.forceHover = 'mole';
+  } else if (name === 'library') {
+    // The Root Library under the Oak: Inkwell, quill back behind his ear,
+    // remembering the falls; Pip's own page open beside Mum's.
+    state.scene = 'library';
+    state.minutesLeft = 58;
+    state.inventory = ['letterHazel', 'pin', 'glowcap', 'candle', 'salt', 'walnut'];
+    state.selected = null;
+    Object.assign(state.flags, { askedBox: true, hasPin: true, magpieLetter: true, newtLetter: true, beetleLetter: true, beeLetter: true,
+      ciderGiven: true, snowdropGiven: true, beeWarm: true, padBridge: true, hasGlowcap: true, moleSees: true, fallsSing: true, inkwellQuill: true, bookOpen: true });
+    state.pip = { x: 380, y: 560, face: 1 };
+    state.deeds = ['newtLetter', 'magpieLetter', 'ciderGiven', 'beetleLetter', 'snowdropGiven', 'beeLetter', 'beeWarm', 'moleSees', 'fallsSing', 'inkwellQuill', 'bookOpen'];
+    const it = DIALOGUE.inkwell;
+    const io = dialogueStep(it, 'open', state);
+    state.dialogue = recall({ speaker: it.speaker, tree: 'inkwell', node: 'open', text: io.text, choices: io.choices }, state);
+    state.forceHover = 'inkwell';
   } else if (name === 'hillroad') {
     // For checking only: the hill road, gate still frozen.
     state.scene = 'hillroad';
@@ -166,19 +185,40 @@ export function applyShot(state, name) {
     state.minutesLeft = 130;
     state.inventory = ['letterBeetle', 'letterNewt', 'letterBee', 'letterHazel', 'pin', 'tea'];
     state.pip = name === 'pond' ? { x: 1000, y: 570, face: -1 } : { x: 300, y: 570, face: 1 };
+  } else if (name === 'home') {
+    // For checking only: Mum's burrow, cold hearth and the kindling in hand.
+    state.scene = 'home';
+    state.minutesLeft = 120;
+    state.inventory = ['letterBeetle', 'letterHazel', 'kindling', 'pin', 'oil', 'stamp'];
+    state.flags.hasKindling = true;
+    state.pip = { x: 560, y: 572, face: 1 };
+  } else if (name === 'homewarm') {
+    // Where the self-play route stands just after lighting the hearth
+    // (measured on the ?play=1 run: 110 minutes left, 11 deeds, 2 buttons).
+    state.scene = 'home';
+    state.minutesLeft = 110;
+    state.inventory = ['letterBeetle', 'letterHazel', 'pin', 'glowcap', 'candle', 'snowdrop', 'oil', 'stamp', 'seal'];
+    Object.assign(state.flags, { askedBox: true, hasOil: true, hasPin: true, hasStamp: true, hasSnowdrop: true, hasGlowcap: true, hasMittens: true, hasReed: true, hasBottle: true, hasTea: true, hasChestnut: true, hasCake: true, padBridge: true, button1: true, button2: true,
+      snailFed: true, magpieLetter: true, newtLetter: true, beeLetter: true, beeWarm: true, grandadAwake: true, bottleLetter: true, ciderGiven: true, chestnutGiven: true, feastHoney: true, hearthLit: true, metBramble: true });
+    state.deeds = ['snailFed', 'magpieLetter', 'newtLetter', 'beeLetter', 'beeWarm', 'grandadAwake', 'bottleLetter', 'ciderGiven', 'chestnutGiven', 'feastHoney', 'hearthLit'];
+    state.pip = { x: 610, y: 508, face: 1 };
+    const tree = DIALOGUE.mum;
+    const step = dialogueStep(tree, 'open', state);
+    state.dialogue = { speaker: tree.speaker, tree: 'mum', node: 'open', text: step.text, choices: step.choices };
   } else if (name === 'win') {
-    // The ending: wound with Mrs Beetle's crank, the box plays, snow falls.
+    // The ending, exactly as the ?play=1 self-play run reaches it: every
+    // deed done (Frozen Falls and Mum's hearth included), all three buttons,
+    // the box wound with Mrs Beetle's crank, 16 minutes before the snow.
     state.scene = 'hollow';
-    state.minutesLeft = 11;
+    state.minutesLeft = 16;
     state.inventory = [];
     state.selected = null;
     Object.assign(state.flags, { moleSees: true, fallsSing: true, askedBox: true, hasKey: true, magpieLetter: true, beetleLetter: true, newtLetter: true, ciderGiven: true, snowdropGiven: true, scarfGiven: true, grandadAwake: true, snailFed: true, chestnutGiven: true, button1: true, button2: true, button3: true, parcelDelivered: true, doorOpen: true, boxOiled: true, boxTuned: true, boxPlaying: true,
-      beeLetter: true, beeWarm: true, hazelLetter: true, bottleLetter: true, candleLit: true, hillPost: true, snowmanDone: true, feastHoney: true, walnutGiven: true, padBridge: true, gateOpen: true, storeLit: true });
+      beeLetter: true, beeWarm: true, hazelLetter: true, bottleLetter: true, candleLit: true, hillPost: true, snowmanDone: true, feastHoney: true, walnutGiven: true, padBridge: true, gateOpen: true, storeLit: true, inkwellQuill: true, bookOpen: true, hearthLit: true, mumSeal: true });
     state.won = true;
-    // The last two things Pip did tonight: the candle up in the knothole,
-    // then the parcel opened at the box.
-    state.deeds = ['newtLetter', 'magpieLetter', 'ciderGiven', 'beetleLetter', 'snowdropGiven', 'beeLetter', 'beeWarm', 'moleSees', 'fallsSing',
-      'hillPost', 'snowmanDone', 'hazelLetter', 'walnutGiven', 'feastHoney', 'bottleLetter', 'grandadAwake', 'scarfGiven', 'snailFed', 'chestnutGiven', 'candleLit', 'parcelDelivered'];
+    // The order Pip did them on that run.
+    state.deeds = ['snailFed', 'magpieLetter', 'newtLetter', 'beeLetter', 'beeWarm', 'grandadAwake', 'bottleLetter', 'ciderGiven', 'chestnutGiven', 'feastHoney',
+      'hearthLit', 'beetleLetter', 'snowdropGiven', 'hillPost', 'snowmanDone', 'hazelLetter', 'moleSees', 'fallsSing', 'walnutGiven', 'inkwellQuill', 'bookOpen', 'mumSeal', 'parcelDelivered', 'candleLit', 'scarfGiven'];
     state.forceLabels = false;
     state.pip = { x: 480, y: 560, face: 1 };
     state.log.push({ text: 'The winter song plays!' });

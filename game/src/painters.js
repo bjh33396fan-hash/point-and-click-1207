@@ -1,5 +1,5 @@
-// ROLE: painting the places — one painter per scene (13: market, post office,
-// willow, lily pond, Bee Tree, mill, loft, oak door, hill road, nut store,
+// ROLE: painting the places — one painter per scene (15: market, Mum's burrow, post office,
+// willow, lily pond, Bee Tree, mill, loft, oak door, Root Library, hill road, nut store,
 // frozen falls, hollow, crown), all hand-drawn from the
 // scene's data row (sky, ground line) with the shared ink kit. Everything is
 // seeded, so the same state always paints the same picture.
@@ -669,6 +669,46 @@ function paintOakDoor(ctx, scene, state, rnd) {
   glowcaps(ctx, 140, 610, rnd);
   fireflies(ctx, rnd, 12, { x: 60, y: 100, w: 1160, h: 340 });
   earlyFlakes(ctx, rnd, 40);
+  rootArch(ctx);
+}
+
+// The way down to the Root Library: a lamplit gap between two roots.
+// Drawn without rnd() so the rest of the Oak Door stays where it was.
+function rootArch(ctx) {
+  const cx = 655; // between the toadstools and the acorn cart
+  // The burrow mouth: dark at the edge, candle-warm deep inside, with earthen
+  // steps going down and two Oak roots arching over it.
+  const g = ctx.createRadialGradient(cx, 640, 6, cx, 620, 100);
+  g.addColorStop(0, '#ffd88a'); g.addColorStop(0.4, '#8a5426'); g.addColorStop(1, '#1e120a');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(cx - 85, 636); ctx.bezierCurveTo(cx - 79, 560, cx + 79, 560, cx + 85, 636); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; ctx.stroke();
+  for (let i = 0; i < 3; i++) {
+    const sy = 604 + i * 11, half = 46 - i * 9;
+    ctx.fillStyle = `rgba(120,80,48,${0.9 - i * 0.2})`; ctx.fillRect(cx - half, sy, half * 2, 6);
+    ctx.strokeStyle = 'rgba(30,18,10,0.7)'; ctx.lineWidth = 1.2; ctx.strokeRect(cx - half, sy, half * 2, 6);
+  }
+  for (const side of [-1, 1]) {
+    // Each root rises out of the moss and arches down into the burrow mouth,
+    // so both ends are buried and no tip sticks out.
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx + side * 150, 612); ctx.bezierCurveTo(cx + side * 132, 552, cx + side * 84, 560, cx + side * 90, 636);
+    ctx.strokeStyle = '#2e1c12'; ctx.lineWidth = 22; ctx.stroke();
+    ctx.strokeStyle = '#6a4630'; ctx.lineWidth = 16; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + side * 146, 606); ctx.bezierCurveTo(cx + side * 128, 550, cx + side * 82, 556, cx + side * 85, 632);
+    ctx.strokeStyle = 'rgba(240,200,150,0.5)'; ctx.lineWidth = 3; ctx.stroke();
+    // Moss tucked over the root where it goes into the ground.
+    ctx.fillStyle = PAL.mossDark;
+    ctx.beginPath(); ctx.ellipse(cx + side * 150, 616, 20, 8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PAL.moss;
+    ctx.beginPath(); ctx.ellipse(cx + side * 148, 612, 14, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.lineCap = 'butt';
+  }
+  // Fresh snow along the top of each root.
+  ctx.fillStyle = PAL.snow;
+  for (const side of [-1, 1]) {
+    ctx.beginPath(); ctx.ellipse(cx + side * 116, 568, 22, 5, side * 0.25, 0, Math.PI * 2); ctx.fill();
+  }
 }
 
 // Inside the hollow: ring-grained wood walls, shelves, the Old Oak music box.
@@ -681,12 +721,14 @@ function paintHollow(ctx, scene, state, rnd) {
     ctx.beginPath(); ctx.ellipse(640, 300, r * 1.3, r, 0, 0, Math.PI * 2); ctx.stroke();
   }
   wash(ctx, 0, 0, W, SCENE_H, '#5a3e2a', rnd, 14, 0.3);
+  hollowGrain(ctx, scene.groundY);
   // Floor of planks.
   ctx.fillStyle = '#6a4b35';
   ctx.fillRect(0, scene.groundY, W, SCENE_H - scene.groundY);
   ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2;
   inkLine(ctx, [[0, scene.groundY], [W, scene.groundY]], rnd, 1);
   for (let x = 40; x < W; x += 110) inkLine(ctx, [[x, scene.groundY], [x - 30, SCENE_H]], rnd, 1);
+  plankGrain(ctx, scene.groundY);
   // Shelf of jars on the left wall.
   inkShape(ctx, [[60, 220], [300, 220], [300, 232], [60, 232]], rnd, '#4a3324', PAL.ink, 1, 2.5);
   // A glowcap lantern hanging from the ceiling, and a woven rug on the floor.
@@ -1210,6 +1252,9 @@ export function paintScene(ctx, scene, state) {
   if (scene.id === 'hillroad') paintHillRoad(ctx, scene, state, rnd);
   if (scene.id === 'nutstore') paintNutStore(ctx, scene, state, rnd);
   if (scene.id === 'falls') paintFalls(ctx, scene, state, rnd);
+  if (scene.id === 'library') paintLibrary(ctx, scene, state, rnd);
+  if (scene.id === 'home') paintHome(ctx, scene, state, rnd);
+  if (scene.id === 'postoffice' && !state.flags.hasKindling && !state.flags.hearthLit) kindlingBundle(ctx);
   lostButtons(ctx, scene, state);
   paperGrain(ctx, W, SCENE_H, mulberry32(99));
 }
@@ -1281,11 +1326,11 @@ function paintPostOffice(ctx, scene, state, rnd) {
   wash(ctx, 826, 96, 290, 200, '#c9a86a', rnd, 8, 0.25);
   const places = [
     ['POST', 860, 250], ['MARKET', 900, 210], ['WILLOW', 860, 160], ['MILL', 900, 120], ['LOFT', 960, 110],
-    ['POND', 830, 120], ['BEES', 840, 200], ['OAK', 1000, 220], ['HOLLOW', 1040, 180], ['CROWN', 1060, 120],
-    ['HILL', 1060, 260], ['NUTS', 1095, 220],
+    ['POND', 846, 122], ['BEES', 840, 200], ['OAK', 1000, 220], ['HOLLOW', 1040, 180], ['CROWN', 1060, 120],
+    ['HILL', 1060, 260], ['NUTS', 1095, 220], ['HOME', 930, 278], ['LIBRARY', 1020, 288], ['FALLS', 1098, 290],
   ];
   ctx.strokeStyle = 'rgba(122,46,34,0.8)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
-  for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 6], [1, 7], [7, 8], [8, 9], [7, 10], [10, 11]]) {
+  for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 6], [1, 7], [7, 8], [8, 9], [7, 10], [10, 11], [1, 12], [7, 13], [10, 14]]) {
     ctx.beginPath(); ctx.moveTo(places[a][1], places[a][2]); ctx.lineTo(places[b][1], places[b][2]); ctx.stroke();
   }
   ctx.setLineDash([]);
@@ -1296,6 +1341,9 @@ function paintPostOffice(ctx, scene, state, rnd) {
   }
   // A tiny oak drawn where the Old Oak stands.
   ctx.fillStyle = PAL.mossDark; ctx.beginPath(); ctx.arc(1000, 236, 9, 0, Math.PI * 2); ctx.fill();
+  // Mum's burrow, ringed in gold ink by some kind hand at the post office.
+  ctx.strokeStyle = '#c9952e'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(930, 278, 9, 0, Math.PI * 2); ctx.stroke();
   // The counter: the stamp desk with a scale, an ink pad and the snowflake stamp.
   inkShape(ctx, [[340, 400], [920, 400], [920, 500], [340, 500]], rnd, '#7a4a2e', PAL.ink, 1.2, 3);
   inkShape(ctx, [[330, 388], [930, 388], [930, 402], [330, 402]], rnd, '#a8743f', PAL.ink, 0.6, 2.5);
@@ -1580,6 +1628,7 @@ function paintBeeTree(ctx, scene, state, rnd) {
   ctx.strokeStyle = PAL.barkDark; ctx.lineWidth = 3;
   for (let i = 0; i < 12; i++) { const x = 440 + i * 62 + rnd() * 20; inkLine(ctx, [[x, 0], [x + (rnd() - 0.5) * 30, scene.groundY]], rnd, 3); }
   wash(ctx, 400, 0, 780, scene.groundY, PAL.barkDark, rnd, 10, 0.3);
+  barkTexture(ctx, [[420, 0], [1160, 0], [1200, scene.groundY + 20], [380, scene.groundY + 20]], 380, 1200, scene.groundY + 20, 7);
   // Roots spreading into the moss.
   for (const [x, d] of [[400, -1], [470, -1], [1110, 1], [1180, 1]]) inkShape(ctx, [[x, scene.groundY - 10], [x + d * 90, scene.groundY + 30], [x + d * 30, scene.groundY + 30]], rnd, PAL.bark, PAL.ink, 1, 2.5);
   // Honey drips down the bark from the comb window.
@@ -2166,4 +2215,716 @@ function paintFalls(ctx, scene, state, rnd) {
     for (const [nx, ny] of [[600, 140], [780, 120], [620, 260], [770, 230]]) ctx.fillText('♪', nx, ny);
   }
   earlyFlakes(ctx, rnd, 80);
+}
+
+// The Root Library, under the Old Oak: a round room dug into warm earth, held
+// up by the Oak's own roots. Curved shelves of books, the couriers' ledgers,
+// Inkwell's map, a root window at moss level with the first snow drifting
+// past, beeswax candles, and in the middle the Book of the Wood open on a
+// lectern grown from a root. Textures are hash-placed so nothing shifts.
+function paintLibrary(ctx, scene, state, rnd) {
+  const gy = scene.groundY;
+  // Earth walls: a warm gradient, strata and pebbles.
+  const wg = ctx.createRadialGradient(610, 240, 40, 610, 260, 760);
+  wg.addColorStop(0, '#a8744a'); wg.addColorStop(0.55, '#7a5034'); wg.addColorStop(1, '#3e2618');
+  ctx.fillStyle = wg; ctx.fillRect(0, 0, W, SCENE_H);
+  ctx.strokeStyle = 'rgba(40,22,12,0.35)'; ctx.lineWidth = 2;
+  for (let k = 0; k < 7; k++) {
+    const sy = 40 + k * 64;
+    ctx.beginPath(); ctx.moveTo(0, sy);
+    for (let x = 0; x <= W; x += 80) ctx.lineTo(x, sy + Math.sin(x * 0.01 + k) * 8);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 60; i++) {
+    const px = hash(i * 3.7 + 1) * W, py = hash(i * 5.3 + 2) * gy;
+    ctx.fillStyle = i % 3 ? 'rgba(60,36,20,0.5)' : 'rgba(210,170,120,0.35)';
+    ctx.beginPath(); ctx.ellipse(px, py, 3 + hash(i) * 4, 2 + hash(i + 9) * 2, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // The Oak's roots: thick shaded ribs arching over the ceiling and down the walls.
+  const roots = [
+    [[-20, 40], [200, 10], [420, 60], [560, -10]],
+    [[1300, 30], [1100, 0], [900, 50], [720, -10]],
+    [[-10, 300], [40, 160], [120, 60], [260, -10]],
+    [[1290, 320], [1240, 180], [1180, 70], [1040, -10]],
+  ];
+  for (const r of roots) {
+    ctx.strokeStyle = '#2e1c12'; ctx.lineWidth = 30;
+    ctx.beginPath(); ctx.moveTo(r[0][0], r[0][1]); ctx.bezierCurveTo(r[1][0], r[1][1], r[2][0], r[2][1], r[3][0], r[3][1]); ctx.stroke();
+    ctx.strokeStyle = '#6a4630'; ctx.lineWidth = 24;
+    ctx.beginPath(); ctx.moveTo(r[0][0], r[0][1]); ctx.bezierCurveTo(r[1][0], r[1][1], r[2][0], r[2][1], r[3][0], r[3][1]); ctx.stroke();
+    ctx.strokeStyle = 'rgba(230,190,140,0.45)'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(r[0][0], r[0][1] + 8); ctx.bezierCurveTo(r[1][0], r[1][1] + 8, r[2][0], r[2][1] + 8, r[3][0], r[3][1] + 8); ctx.stroke();
+    ctx.strokeStyle = 'rgba(30,18,10,0.5)'; ctx.lineWidth = 1.4;
+    for (let t = 0.1; t < 1; t += 0.12) {
+      const u = 1 - t;
+      const bx = u * u * u * r[0][0] + 3 * u * u * t * r[1][0] + 3 * u * t * t * r[2][0] + t * t * t * r[3][0];
+      const by = u * u * u * r[0][1] + 3 * u * u * t * r[1][1] + 3 * u * t * t * r[2][1] + t * t * t * r[3][1];
+      ctx.beginPath(); ctx.moveTo(bx - 6, by - 8); ctx.quadraticCurveTo(bx, by, bx + 5, by + 9); ctx.stroke();
+    }
+  }
+  // Hair-roots dangling from the ceiling.
+  ctx.strokeStyle = 'rgba(60,38,24,0.8)'; ctx.lineWidth = 1.6;
+  for (let i = 0; i < 26; i++) {
+    const hx = 40 + hash(i * 7.1) * 1200, hl = 20 + hash(i * 2.9) * 50;
+    ctx.beginPath(); ctx.moveTo(hx, 0); ctx.quadraticCurveTo(hx + 8, hl * 0.5, hx - 4, hl); ctx.stroke();
+  }
+  // Root window at moss level: the night, snow drifting past, frost on the sill.
+  ctx.fillStyle = '#2a2a54';
+  ctx.beginPath(); ctx.ellipse(945, 120, 78, 56, 0, 0, Math.PI * 2); ctx.fill();
+  const mg = ctx.createRadialGradient(990, 96, 4, 990, 96, 60);
+  mg.addColorStop(0, 'rgba(255,244,210,0.8)'); mg.addColorStop(1, 'rgba(255,244,210,0)');
+  ctx.fillStyle = mg; ctx.beginPath(); ctx.ellipse(945, 120, 78, 56, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#4a6a3a'; ctx.beginPath(); ctx.ellipse(945, 172, 78, 18, 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = PAL.snow;
+  for (let i = 0; i < 22; i++) { ctx.beginPath(); ctx.arc(880 + hash(i * 4.1) * 130, 76 + hash(i * 6.7) * 80, 1.5 + hash(i) * 1.5, 0, Math.PI * 2); ctx.fill(); }
+  ctx.strokeStyle = '#3a2416'; ctx.lineWidth = 12;
+  ctx.beginPath(); ctx.ellipse(945, 120, 80, 58, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.ellipse(945, 120, 86, 64, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 3; inkLine(ctx, [[945, 62], [945, 178]], rnd, 0.3); inkLine(ctx, [[865, 120], [1025, 120]], rnd, 0.3);
+  ctx.fillStyle = PAL.snow; ctx.beginPath(); ctx.ellipse(945, 178, 70, 7, 0, 0, Math.PI * 2); ctx.fill();
+  // Curved bookshelves round the walls, books of every colour leaning and stacked.
+  const SPINES = ['#8a2e22', '#2f5a6c', '#4a7a3a', '#c9a24a', '#5a3a6a', '#a8562e', '#2e3e5a', '#7a6a2a'];
+  const shelf = (x0, x1, y, seed) => {
+    let bx = x0, n = 0;
+    while (bx < x1 - 10) {
+      const bw = 9 + hash(seed + n * 1.7) * 9, bh = 34 + hash(seed + n * 2.3) * 22;
+      const lean = hash(seed + n * 3.1) > 0.86 ? 0.18 : 0;
+      ctx.save(); ctx.translate(bx, y); ctx.rotate(lean);
+      const c = SPINES[Math.floor(hash(seed + n * 5.9) * SPINES.length)];
+      ctx.fillStyle = c; ctx.fillRect(0, -bh, bw, bh);
+      ctx.fillStyle = 'rgba(255,240,200,0.18)'; ctx.fillRect(1, -bh, 2.5, bh);
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(bw - 2.5, -bh, 2.5, bh);
+      ctx.fillStyle = '#e3c26a'; ctx.fillRect(1, -bh + 6, bw - 2, 2); ctx.fillRect(1, -12, bw - 2, 2);
+      ctx.strokeStyle = 'rgba(30,18,12,0.8)'; ctx.lineWidth = 1; ctx.strokeRect(0, -bh, bw, bh);
+      ctx.restore();
+      bx += bw + (lean ? 6 : 1); n++;
+    }
+    // The shelf plank: grain, a lit edge, a shadow beneath.
+    ctx.fillStyle = 'rgba(20,10,6,0.35)'; ctx.fillRect(x0 - 6, y + 10, x1 - x0 + 12, 8);
+    inkShape(ctx, [[x0 - 8, y], [x1 + 8, y], [x1 + 8, y + 10], [x0 - 8, y + 10]], rnd, '#8a5a36', PAL.ink, 0.5, 2);
+    ctx.strokeStyle = 'rgba(255,220,160,0.5)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(x0 - 6, y + 2); ctx.lineTo(x1 + 6, y + 2); ctx.stroke();
+  };
+  shelf(340, 450, 250, 11); shelf(340, 450, 330, 23); shelf(340, 450, 410, 37);
+  shelf(1060, 1240, 380, 41); shelf(1060, 1240, 460, 53);
+  shelf(70, 300, 350, 61); shelf(70, 300, 430, 71);
+  // The couriers' shelf: thin ledgers with acorn stamps, the newest with a red ribbon (Mum's).
+  inkShape(ctx, [[54, 270], [316, 270], [316, 280], [54, 280]], rnd, '#8a5a36', PAL.ink, 0.5, 2);
+  for (let i = 0; i < 20; i++) {
+    const lx = 64 + i * 12.4, lh = 92 + hash(i * 1.3) * 26;
+    ctx.fillStyle = i === 19 ? '#3f5f8a' : ['#6a4a2e', '#7a5a3a', '#5a3e28'][i % 3];
+    ctx.fillRect(lx, 270 - lh, 11, lh);
+    ctx.strokeStyle = 'rgba(20,12,8,0.85)'; ctx.lineWidth = 1; ctx.strokeRect(lx, 270 - lh, 11, lh);
+    ctx.fillStyle = '#d9a23a'; ctx.beginPath(); ctx.ellipse(lx + 5.5, 270 - lh + 16, 3, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = '#c23a2e'; ctx.fillRect(302, 270, 4, 26);
+  hangSign(ctx, 185, 130, 'ACORN POST · COURIERS', '#e7d6b0', rnd);
+  // Inkwell's map of the wood pinned to the earth wall.
+  inkShape(ctx, [[344, 126], [446, 122], [448, 232], [342, 236]], rnd, '#efe0b8', PAL.ink, 0.6, 2);
+  ctx.strokeStyle = 'rgba(110,70,40,0.8)'; ctx.lineWidth = 1.3; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(356, 220); ctx.bezierCurveTo(380, 160, 420, 210, 436, 140); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(70,110,50,0.6)';
+  for (const [tx, ty] of [[366, 150], [404, 140], [420, 196], [374, 196]]) { ctx.beginPath(); ctx.arc(tx, ty, 5, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#c23a2e'; ctx.beginPath(); ctx.arc(356, 220, 3, 0, Math.PI * 2); ctx.fill();
+  // Floor: wide boards with grain, and a round braided rug under the lectern.
+  ctx.fillStyle = '#5e3e28'; ctx.fillRect(0, gy, W, SCENE_H - gy);
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; inkLine(ctx, [[0, gy], [W, gy]], rnd, 1);
+  ctx.strokeStyle = 'rgba(30,18,10,0.55)'; ctx.lineWidth = 1.6;
+  for (let x = -60; x < W + 60; x += 120) { ctx.beginPath(); ctx.moveTo(x + 40, gy); ctx.lineTo(x - 30, SCENE_H); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(30,18,10,0.3)'; ctx.lineWidth = 1;
+  for (let k = 0; k < 18; k++) {
+    const fx = hash(k * 9.1) * W, fy = gy + 12 + hash(k * 4.4) * 120;
+    ctx.beginPath(); ctx.moveTo(fx, fy); ctx.quadraticCurveTo(fx + 30, fy + 3, fx + 60, fy); ctx.stroke();
+  }
+  for (const [rx, ry, c] of [[300, 46, '#8a3a2a'], [270, 38, '#c9a24a'], [236, 30, '#3f5f8a'], [196, 22, '#8a3a2a']]) {
+    ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(575, gy + 70, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(30,18,10,0.5)'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  // Beeswax reading candles on a root ledge, with drips and haloes.
+  inkShape(ctx, [[690, 316], [784, 316], [784, 326], [690, 326]], rnd, '#6a4630', PAL.ink, 0.4, 2);
+  for (const [cx, ch] of [[706, 70], [736, 96], [764, 58]]) {
+    glow(ctx, cx, 316 - ch - 14, 56, PAL.glowWarm, 0.55);
+    const cg = ctx.createLinearGradient(cx - 8, 0, cx + 8, 0);
+    cg.addColorStop(0, '#d9b45a'); cg.addColorStop(0.5, '#f7e3a0'); cg.addColorStop(1, '#c49a40');
+    ctx.fillStyle = cg; ctx.fillRect(cx - 7, 316 - ch, 14, ch);
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.6; ctx.strokeRect(cx - 7, 316 - ch, 14, ch);
+    ctx.fillStyle = '#f7e3a0'; ctx.beginPath(); ctx.ellipse(cx + 4, 316 - ch + 10, 2.5, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffb63d'; ctx.beginPath(); ctx.moveTo(cx, 316 - ch - 20); ctx.quadraticCurveTo(cx + 7, 316 - ch - 8, cx, 316 - ch - 3); ctx.quadraticCurveTo(cx - 7, 316 - ch - 8, cx, 316 - ch - 20); ctx.fill();
+    ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.ellipse(cx, 316 - ch - 8, 2, 4, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // The lectern: a root grown up out of the floor, twisting into a book-rest.
+  ctx.strokeStyle = '#2e1c12'; ctx.lineWidth = 34;
+  ctx.beginPath(); ctx.moveTo(560, gy + 60); ctx.bezierCurveTo(600, gy - 10, 530, 470, 575, 430); ctx.stroke();
+  ctx.strokeStyle = '#7a5034'; ctx.lineWidth = 27;
+  ctx.beginPath(); ctx.moveTo(560, gy + 60); ctx.bezierCurveTo(600, gy - 10, 530, 470, 575, 430); ctx.stroke();
+  ctx.strokeStyle = 'rgba(240,200,150,0.45)'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(552, gy + 58); ctx.bezierCurveTo(590, gy - 10, 522, 470, 566, 432); ctx.stroke();
+  inkShape(ctx, [[480, 440], [670, 440], [650, 420], [500, 420]], rnd, '#6a4630', PAL.ink, 0.5, 2.5);
+  // The Book of the Wood, open, glowing: ruled pages, a ribbon, and once Pip
+  // has begun, a fresh page with the courier's acorn and new lines.
+  const open = state.flags.bookOpen;
+  glow(ctx, 575, 380, open ? 170 : 120, PAL.glowWarm, open ? 0.75 : 0.45);
+  for (const side of [-1, 1]) {
+    const pg = ctx.createLinearGradient(575, 0, 575 + side * 95, 0);
+    pg.addColorStop(0, '#d8c69a'); pg.addColorStop(0.25, '#fbf3dc'); pg.addColorStop(1, '#efe2bc');
+    ctx.beginPath(); ctx.moveTo(575, 432); ctx.quadraticCurveTo(575 + side * 46, 418, 575 + side * 96, 428);
+    ctx.lineTo(575 + side * 92, 336); ctx.quadraticCurveTo(575 + side * 46, 324, 575, 340); ctx.closePath();
+    ctx.fillStyle = pg; ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.strokeStyle = 'rgba(70,50,40,0.6)'; ctx.lineWidth = 1;
+    for (let k = 0; k < 8; k++) {
+      const ly = 352 + k * 9;
+      const lenK = (side < 0 || open || k < 2) ? 1 : 0;
+      if (!lenK) continue;
+      ctx.beginPath(); ctx.moveTo(575 + side * 12, ly); ctx.quadraticCurveTo(575 + side * 46, ly - 5, 575 + side * (80 - (k % 3) * 8), ly); ctx.stroke();
+    }
+  }
+  ctx.fillStyle = '#7a2e22'; ctx.fillRect(573, 428, 4, 34);
+  ctx.fillStyle = '#c9a24a'; ctx.beginPath(); ctx.ellipse(532, 352, 6, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1; ctx.stroke();
+  if (open) {
+    ctx.fillStyle = '#c9a24a'; ctx.beginPath(); ctx.ellipse(618, 352, 6, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3a2a6a'; ctx.font = 'italic bold 11px Georgia, serif'; ctx.textAlign = 'center';
+    ctx.fillText('Pip', 640, 355);
+  }
+  // Inkwell's desk stool and an ink pot by the Book.
+  inkShape(ctx, [[684, 440], [722, 440], [718, 470], [688, 470]], rnd, '#2a2a4a', PAL.ink, 0.3, 2);
+  ctx.fillStyle = '#1a1a3a'; ctx.beginPath(); ctx.ellipse(703, 440, 19, 5, 0, 0, Math.PI * 2); ctx.fill();
+  // A library ladder leaning on the right shelves.
+  ctx.strokeStyle = '#8a5a36'; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.moveTo(1030, gy + 4); ctx.lineTo(1086, 300); ctx.moveTo(1070, gy + 4); ctx.lineTo(1124, 300); ctx.stroke();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(1030, gy + 4); ctx.lineTo(1086, 300); ctx.moveTo(1070, gy + 4); ctx.lineTo(1124, 300); ctx.stroke();
+  ctx.strokeStyle = '#a8743f'; ctx.lineWidth = 5;
+  for (let k = 1; k < 6; k++) { const t = k / 6; ctx.beginPath(); ctx.moveTo(1030 + 56 * t, gy + 4 - 204 * t); ctx.lineTo(1070 + 54 * t, gy + 4 - 204 * t); ctx.stroke(); }
+  // The lost quill, caught in the ceiling roots (until Pip takes it).
+  if (!state.flags.hasQuill && !state.flags.inkwellQuill) {
+    glow(ctx, 1135, 290, 40, '#fff1c8', 0.6);
+    ctx.save(); ctx.translate(1135, 290); ctx.rotate(0.5);
+    ctx.beginPath(); ctx.moveTo(-34, 0); ctx.quadraticCurveTo(0, -14, 34, -2); ctx.quadraticCurveTo(0, 12, -34, 0); ctx.closePath();
+    ctx.fillStyle = '#f2ead8'; ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = 'rgba(110,90,60,0.7)'; ctx.lineWidth = 1;
+    for (let k = -4; k < 6; k++) { ctx.beginPath(); ctx.moveTo(k * 6, -1); ctx.lineTo(k * 6 + 4, -7); ctx.moveTo(k * 6, 0); ctx.lineTo(k * 6 + 4, 6); ctx.stroke(); }
+    ctx.fillStyle = '#2a3a6a'; ctx.beginPath(); ctx.arc(-36, 1, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  // The way back up: earthen steps rising at the left, lit by a glowcap.
+  for (let i = 0; i < 4; i++) {
+    const sx = 20 + i * 24, sy = gy - 6 - i * 28;
+    inkShape(ctx, [[sx, sy], [sx + 120, sy], [sx + 120, sy + 14], [sx, sy + 14]], rnd, '#8a6a48', PAL.ink, 1, 2);
+  }
+  glowcaps(ctx, 210, gy - 4, rnd);
+  fireflies(ctx, rnd, 6, { x: 120, y: 60, w: 1040, h: 220 });
+}
+
+// Bark with depth, for the big trunks (Bee Tree, the hollow's walls): a
+// rounded light-to-shadow fall across the trunk, raised bark plates with lit
+// upper edges, deep cracks between them, knots, moss in the shadowed side and
+// lichen spots. Clipped to the trunk outline and placed with hash(), so the
+// rnd() sequence of the scene around it never moves.
+function barkTexture(ctx, outline, x0, x1, h, seed) {
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(outline[0][0], outline[0][1]);
+  for (const p of outline.slice(1)) ctx.lineTo(p[0], p[1]);
+  ctx.closePath(); ctx.clip();
+  const w = x1 - x0;
+  const round = ctx.createLinearGradient(x0, 0, x1, 0);
+  round.addColorStop(0, 'rgba(20,10,6,0.55)'); round.addColorStop(0.28, 'rgba(255,220,170,0.10)');
+  round.addColorStop(0.45, 'rgba(255,225,180,0.16)'); round.addColorStop(0.8, 'rgba(20,10,6,0.25)');
+  round.addColorStop(1, 'rgba(20,10,6,0.6)');
+  ctx.fillStyle = round; ctx.fillRect(x0, 0, w, h);
+  // Bark plates in staggered columns.
+  const cols = Math.round(w / 46);
+  for (let c = 0; c < cols; c++) {
+    let y = -hash(seed + c * 1.9) * 60;
+    let k = 0;
+    while (y < h) {
+      const ph = 50 + hash(seed + c * 3.1 + k * 7.7) * 70;
+      const px = x0 + c * (w / cols) + (hash(seed + c + k * 2.3) - 0.5) * 8;
+      const pw = w / cols - 8;
+      ctx.beginPath();
+      ctx.moveTo(px + 4, y); ctx.quadraticCurveTo(px + pw * 0.5, y - 4, px + pw - 3, y + 3);
+      ctx.lineTo(px + pw - 1, y + ph - 6); ctx.quadraticCurveTo(px + pw * 0.5, y + ph + 2, px + 2, y + ph - 3);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${hash(seed + k + c * 5) > 0.5 ? '120,86,60' : '96,68,48'},0.35)`; ctx.fill();
+      ctx.strokeStyle = 'rgba(25,14,8,0.55)'; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.strokeStyle = 'rgba(240,205,160,0.35)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(px + 5, y + 3); ctx.quadraticCurveTo(px + pw * 0.5, y, px + pw - 5, y + 5); ctx.stroke();
+      ctx.strokeStyle = 'rgba(25,14,8,0.3)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(px + pw * 0.35, y + 10); ctx.lineTo(px + pw * 0.4, y + ph - 12); ctx.stroke();
+      y += ph + 4; k++;
+    }
+  }
+  // Deep cracks running down the bark.
+  ctx.strokeStyle = 'rgba(15,8,4,0.75)'; ctx.lineWidth = 3;
+  for (let i = 0; i < 6; i++) {
+    const cx = x0 + 40 + hash(seed + i * 11.3) * (w - 80), cy = hash(seed + i * 4.7) * h * 0.6, cl = 90 + hash(seed + i * 2.2) * 140;
+    ctx.beginPath(); ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + 6, cy + cl * 0.3); ctx.lineTo(cx - 4, cy + cl * 0.6); ctx.lineTo(cx + 3, cy + cl); ctx.stroke();
+  }
+  // Knots: dark eyes ringed with growth lines.
+  for (let i = 0; i < 3; i++) {
+    const kx = x0 + 80 + hash(seed + i * 8.8) * (w - 160), ky = 60 + hash(seed + i * 6.1) * (h - 160);
+    for (let r = 0; r < 4; r++) {
+      ctx.strokeStyle = `rgba(25,14,8,${0.55 - r * 0.1})`; ctx.lineWidth = 2 - r * 0.3;
+      ctx.beginPath(); ctx.ellipse(kx, ky, 9 + r * 7, 14 + r * 9, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(20,10,6,0.8)'; ctx.beginPath(); ctx.ellipse(kx, ky, 7, 11, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // Moss on the shadow side, lichen dabs on the lit side.
+  for (let i = 0; i < 40; i++) {
+    const mx = x0 + hash(seed + i * 3.3) * w * 0.18, my = h * 0.35 + hash(seed + i * 5.5) * h * 0.65;
+    ctx.fillStyle = i % 2 ? 'rgba(92,128,62,0.55)' : 'rgba(120,156,80,0.45)';
+    ctx.beginPath(); ctx.arc(mx, my, 4 + hash(seed + i) * 7, 0, Math.PI * 2); ctx.fill();
+  }
+  for (let i = 0; i < 18; i++) {
+    const lx = x0 + w * 0.3 + hash(seed + i * 9.9) * w * 0.4, ly = hash(seed + i * 1.7) * h;
+    ctx.fillStyle = 'rgba(200,210,170,0.35)';
+    ctx.beginPath(); ctx.ellipse(lx, ly, 5 + hash(seed + i * 2) * 6, 3 + hash(seed + i * 3) * 3, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// Inside the Oak Hollow, the wood itself: lit and shadowed sides of each
+// growth ring, radial checks (drying cracks) out from the heart, a soft
+// vignette for the curve of the walls, and the warm heart behind the box.
+function hollowGrain(ctx, gy) {
+  ctx.save();
+  for (let r = 83; r < 900; r += 46) {
+    ctx.strokeStyle = 'rgba(255,214,160,0.22)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(640, 296, r * 1.3, r, 0, Math.PI * 1.05, Math.PI * 1.75); ctx.stroke();
+    ctx.strokeStyle = 'rgba(30,16,8,0.25)'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.ellipse(640, 304, r * 1.3, r, 0, Math.PI * 0.1, Math.PI * 0.85); ctx.stroke();
+  }
+  // Fine grain between the rings.
+  ctx.strokeStyle = 'rgba(40,24,14,0.18)'; ctx.lineWidth = 1;
+  for (let r = 70; r < 900; r += 11.5) {
+    const a0 = hash(r) * Math.PI * 2;
+    ctx.beginPath(); ctx.ellipse(640, 300, r * 1.3, r, 0, a0, a0 + 1.2 + hash(r + 3) * 2); ctx.stroke();
+  }
+  // Radial checks: dark cracks with a lit lip on one side.
+  for (let i = 0; i < 9; i++) {
+    const a = hash(i * 5.1 + 2) * Math.PI * 2, r0 = 180 + hash(i * 2.7) * 160, r1 = r0 + 50 + hash(i * 3.9) * 70;
+    const x0 = 640 + Math.cos(a) * r0 * 1.3, y0 = 300 + Math.sin(a) * r0;
+    const xm = 640 + Math.cos(a + 0.04) * (r0 + r1) * 0.65, ym = 300 + Math.sin(a + 0.04) * (r0 + r1) * 0.5;
+    const x1 = 640 + Math.cos(a) * r1 * 1.3, y1 = 300 + Math.sin(a) * r1;
+    if (y0 > gy && y1 > gy) continue;
+    ctx.strokeStyle = 'rgba(18,9,4,0.6)'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(xm, ym); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,214,160,0.3)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(x0 + 2, y0 + 2); ctx.lineTo(xm + 2, ym + 2); ctx.lineTo(x1 + 2, y1 + 2); ctx.stroke();
+  }
+  // Warm heart behind the box, darker curving walls at the edges.
+  const heart = ctx.createRadialGradient(640, 300, 20, 640, 300, 760);
+  heart.addColorStop(0, 'rgba(255,200,120,0.22)'); heart.addColorStop(0.45, 'rgba(255,200,120,0)');
+  heart.addColorStop(1, 'rgba(15,8,4,0.55)');
+  ctx.fillStyle = heart; ctx.fillRect(0, 0, W, gy);
+  ctx.restore();
+}
+
+// Floorboards with grain, nail heads and a lit front edge (hash-placed).
+function plankGrain(ctx, gy) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(30,18,10,0.35)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 30; i++) {
+    const x = hash(i * 7.3 + 1) * W, y = gy + 10 + hash(i * 3.1) * (SCENE_H - gy - 16);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.bezierCurveTo(x + 20, y - 3, x + 40, y + 3, x + 70, y); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(30,18,10,0.7)';
+  for (let x = 40; x < W; x += 110) for (const t of [0.25, 0.75]) {
+    ctx.beginPath(); ctx.arc(x - 30 * t + 10, gy + (SCENE_H - gy) * t, 2.2, 0, Math.PI * 2); ctx.fill();
+  }
+  const fall = ctx.createLinearGradient(0, gy, 0, SCENE_H);
+  fall.addColorStop(0, 'rgba(15,8,4,0.35)'); fall.addColorStop(0.3, 'rgba(255,210,150,0.06)'); fall.addColorStop(1, 'rgba(15,8,4,0.3)');
+  ctx.fillStyle = fall; ctx.fillRect(0, gy, W, SCENE_H - gy);
+  ctx.restore();
+}
+
+// Mum's Burrow, by the market: the round home Pip grew up in. Lime-washed
+// earth walls under the roots, a river-stone hearth (cold grey ash until Pip
+// brings the wood's kindling, then a roaring fire), Mum's mantel, her old
+// courier coat on its hook, a door post notched for thirty first snows,
+// Mum's patchwork armchair and knitting, a braided rag rug, and Pip's little
+// bed under a quilt stitched from old envelopes.
+function paintHome(ctx, scene, state, rnd) {
+  const gy = scene.groundY;
+  const lit = !!state.flags.hearthLit;
+  // Walls: warm lime-wash over earth, brightest round the hearth.
+  const wg = ctx.createRadialGradient(410, 360, 30, 520, 320, 820);
+  wg.addColorStop(0, lit ? '#f0cf9c' : '#cdb594'); wg.addColorStop(0.5, lit ? '#c99a68' : '#9c8468'); wg.addColorStop(1, '#3e2a1e');
+  ctx.fillStyle = wg; ctx.fillRect(0, 0, W, gy);
+  // Plaster texture: speckles, worn patches showing the earth, hairline cracks.
+  for (let i = 0; i < 140; i++) {
+    const px = hash(i * 2.3 + 7) * W, py = hash(i * 4.1 + 3) * gy;
+    ctx.fillStyle = i % 4 ? 'rgba(90,60,36,0.18)' : 'rgba(255,240,210,0.22)';
+    ctx.beginPath(); ctx.arc(px, py, 1 + hash(i + 5) * 2.2, 0, Math.PI * 2); ctx.fill();
+  }
+  for (let i = 0; i < 9; i++) {
+    const px = 600 + hash(i * 6.1) * 640, py = 200 + hash(i * 3.3) * 240;
+    ctx.fillStyle = 'rgba(110,72,44,0.28)';
+    ctx.beginPath(); ctx.ellipse(px, py, 22 + hash(i * 1.9) * 30, 10 + hash(i * 2.7) * 12, hash(i) * 2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(70,44,26,0.4)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 7; i++) {
+    const cx = 620 + hash(i * 8.3) * 600, cy = 160 + hash(i * 5.7) * 260;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 12, cy + 9); ctx.lineTo(cx + 9, cy + 22); ctx.lineTo(cx + 20, cy + 34); ctx.stroke();
+  }
+  // A painted border of acorns and oak leaves round the room, Mum's work.
+  ctx.strokeStyle = 'rgba(122,74,110,0.55)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(540, 300); ctx.lineTo(W, 300); ctx.moveTo(540, 308); ctx.lineTo(W, 308); ctx.stroke();
+  for (let x = 560; x < W; x += 46) {
+    ctx.fillStyle = 'rgba(111,138,74,0.7)';
+    ctx.beginPath(); ctx.ellipse(x, 304, 8, 4, 0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(160,100,50,0.8)';
+    ctx.beginPath(); ctx.ellipse(x + 20, 305, 3.5, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(90,56,30,0.85)'; ctx.fillRect(x + 16.5, 299, 7, 2.5);
+  }
+  // The roots of the market toadstools, arching over the ceiling.
+  const roots = [
+    [[-20, 70], [160, 10], [360, 50], [520, -10]],
+    [[1300, 60], [1120, 0], [900, 40], [760, -10]],
+    [[600, -10], [660, 40], [760, 30], [880, -10]],
+  ];
+  for (const r of roots) {
+    ctx.strokeStyle = '#2e1c12'; ctx.lineWidth = 24;
+    ctx.beginPath(); ctx.moveTo(r[0][0], r[0][1]); ctx.bezierCurveTo(r[1][0], r[1][1], r[2][0], r[2][1], r[3][0], r[3][1]); ctx.stroke();
+    ctx.strokeStyle = '#6a4630'; ctx.lineWidth = 18;
+    ctx.beginPath(); ctx.moveTo(r[0][0], r[0][1]); ctx.bezierCurveTo(r[1][0], r[1][1], r[2][0], r[2][1], r[3][0], r[3][1]); ctx.stroke();
+    ctx.strokeStyle = 'rgba(240,200,150,0.45)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(r[0][0], r[0][1] + 6); ctx.bezierCurveTo(r[1][0], r[1][1] + 6, r[2][0], r[2][1] + 6, r[3][0], r[3][1] + 6); ctx.stroke();
+  }
+  // Bunting of tiny paper envelopes strung along the roots.
+  for (let i = 0; i < 14; i++) {
+    const t = i / 13, bx = 560 + t * 680, by = 40 + Math.sin(t * Math.PI) * 46;
+    ctx.save(); ctx.translate(bx, by); ctx.rotate((hash(i * 3.3) - 0.5) * 0.3);
+    ctx.fillStyle = ['#f3e6c6', '#cfe1ea', '#f2d0c0', '#e1ecc8'][i % 4];
+    ctx.fillRect(-9, 0, 18, 12); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1; ctx.strokeRect(-9, 0, 18, 12);
+    ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(0, 7); ctx.lineTo(9, 0); ctx.stroke();
+    ctx.fillStyle = PAL.accent; ctx.fillRect(4, 2, 3.5, 3.5);
+    ctx.restore();
+  }
+  ctx.strokeStyle = 'rgba(43,33,34,0.7)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(560, 40);
+  for (let i = 1; i <= 26; i++) { const t = i / 26; ctx.lineTo(560 + t * 680, 40 + Math.sin(t * Math.PI) * 46); }
+  ctx.stroke();
+  // Dried herbs hanging from the root.
+  for (let i = 0; i < 4; i++) {
+    const hx = 150 + i * 70, hy = 34 + Math.sin(i) * 6;
+    ctx.strokeStyle = '#7a6a3a'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx, hy + 22); ctx.stroke();
+    for (let k = 0; k < 7; k++) {
+      ctx.strokeStyle = ['#7a8a4a', '#9a8a4a', '#6a7a3a'][k % 3]; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(hx, hy + 20); ctx.quadraticCurveTo(hx - 10 + k * 3, hy + 40, hx - 12 + k * 4, hy + 62); ctx.stroke();
+    }
+    ctx.fillStyle = PAL.accent; ctx.fillRect(hx - 4, hy + 18, 8, 4);
+  }
+  // Round window, top centre: night, moon and snow, gingham curtains, a sill.
+  ctx.fillStyle = '#26284e'; ctx.beginPath(); ctx.arc(650, 128, 62, 0, Math.PI * 2); ctx.fill();
+  const mg = ctx.createRadialGradient(676, 106, 3, 676, 106, 48);
+  mg.addColorStop(0, 'rgba(255,246,214,0.9)'); mg.addColorStop(1, 'rgba(255,246,214,0)');
+  ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(650, 128, 62, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff6da'; ctx.beginPath(); ctx.arc(676, 106, 12, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#3e3a5e';
+  for (const [tx, th] of [[600, 40], [622, 28], [700, 34]]) { ctx.beginPath(); ctx.moveTo(tx - 12, 182); ctx.lineTo(tx, 182 - th - 20); ctx.lineTo(tx + 12, 182); ctx.fill(); }
+  ctx.fillStyle = PAL.snow;
+  for (let i = 0; i < 24; i++) { ctx.beginPath(); ctx.arc(596 + hash(i * 4.7) * 108, 76 + hash(i * 7.9) * 100, 1.2 + hash(i * 1.1) * 1.6, 0, Math.PI * 2); ctx.fill(); }
+  ctx.strokeStyle = '#4a2e1c'; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(650, 128, 64, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(650, 128, 70, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(650, 66); ctx.lineTo(650, 190); ctx.moveTo(588, 128); ctx.lineTo(712, 128); ctx.stroke();
+  for (const side of [-1, 1]) {
+    const cx = 650 + side * 66;
+    ctx.beginPath(); ctx.moveTo(cx - side * 30, 54); ctx.lineTo(cx + side * 22, 54);
+    ctx.quadraticCurveTo(cx + side * 14, 130, cx + side * 26, 200); ctx.lineTo(cx - side * 4, 200); ctx.quadraticCurveTo(cx - side * 12, 120, cx - side * 30, 54);
+    ctx.closePath(); ctx.fillStyle = '#b8402f'; ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,240,220,0.55)'; ctx.lineWidth = 1.4;
+    for (let k = 0; k < 6; k++) { const yy = 66 + k * 22; ctx.beginPath(); ctx.moveTo(cx - side * 20, yy); ctx.lineTo(cx + side * 16, yy + 2); ctx.stroke(); }
+    for (let k = 0; k < 3; k++) { const xx = cx - side * (18 - k * 13); ctx.beginPath(); ctx.moveTo(xx, 58); ctx.lineTo(xx + side * 4, 196); ctx.stroke(); }
+  }
+  ctx.fillStyle = '#4a2e1c'; ctx.fillRect(560, 196, 180, 12);
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.strokeRect(560, 196, 180, 12);
+  ctx.fillStyle = PAL.snow; ctx.beginPath(); ctx.ellipse(650, 194, 52, 4, 0, 0, Math.PI * 2); ctx.fill();
+  // A snowdrop in a thimble pot on the sill.
+  inkShape(ctx, [[600, 196], [614, 196], [612, 184], [602, 184]], rnd, '#c9a24a', PAL.ink, 0.3, 1.5);
+  ctx.strokeStyle = '#4a7a3a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(607, 184); ctx.quadraticCurveTo(606, 172, 612, 166); ctx.stroke();
+  ctx.fillStyle = '#fbfbf4'; ctx.beginPath(); ctx.ellipse(613, 170, 3, 5, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1; ctx.stroke();
+
+  // ---- Left wall: the round front door, the notched door post, the coat hooks.
+  ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.ellipse(112, 410, 86, 102, 0, Math.PI, 0); ctx.lineTo(198, 500); ctx.lineTo(26, 500); ctx.closePath(); ctx.fill();
+  const dg = ctx.createLinearGradient(30, 0, 190, 0);
+  dg.addColorStop(0, '#5a3a24'); dg.addColorStop(0.5, '#8a5a36'); dg.addColorStop(1, '#4a2e1c');
+  ctx.fillStyle = dg; ctx.beginPath(); ctx.ellipse(112, 414, 76, 92, 0, Math.PI, 0); ctx.lineTo(188, 500); ctx.lineTo(36, 500); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.strokeStyle = 'rgba(30,18,10,0.6)'; ctx.lineWidth = 1.6;
+  for (const px of [74, 112, 150]) { ctx.beginPath(); ctx.moveTo(px, 326 + Math.abs(px - 112) * 0.5); ctx.lineTo(px, 500); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(30,18,10,0.3)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 16; i++) { const px = 44 + hash(i * 3.9) * 136, py = 360 + hash(i * 2.1) * 130; ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(px + 3, py + 14, px, py + 28); ctx.stroke(); }
+  ctx.fillStyle = '#3a3030';
+  for (const hy of [372, 462]) { ctx.fillRect(40, hy, 56, 7); ctx.strokeRect(40, hy, 56, 7); }
+  ctx.fillStyle = '#26284e'; ctx.beginPath(); ctx.arc(112, 378, 20, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = PAL.snow; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(102 + hash(i * 9.1) * 20, 368 + hash(i * 5.3) * 20, 1.5, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#d9a23a'; ctx.beginPath(); ctx.arc(170, 440, 6, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.5; ctx.stroke();
+  // Door post: thirty notches, one per first snow, and Pip's pencil line low down.
+  const pg = ctx.createLinearGradient(222, 0, 276, 0);
+  pg.addColorStop(0, '#6a4630'); pg.addColorStop(0.5, '#a07048'); pg.addColorStop(1, '#5a3a24');
+  ctx.fillStyle = pg; ctx.fillRect(222, 236, 52, gy - 236);
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; ctx.strokeRect(222, 236, 52, gy - 236);
+  ctx.strokeStyle = 'rgba(30,18,10,0.35)'; ctx.lineWidth = 1;
+  for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.moveTo(230 + k * 9, 240); ctx.quadraticCurveTo(234 + k * 9, 360, 229 + k * 9, gy - 4); ctx.stroke(); }
+  for (let n = 0; n < 30; n++) {
+    const ny = 250 + n * 6.4;
+    ctx.strokeStyle = 'rgba(30,16,8,0.85)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(250, ny); ctx.lineTo(266 + (n % 5 === 4 ? 4 : 0), ny + 1); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,220,170,0.5)'; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(250, ny + 1.6); ctx.lineTo(266, ny + 2.4); ctx.stroke();
+  }
+  ctx.strokeStyle = '#3a4a6a'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(228, 454); ctx.lineTo(268, 455); ctx.stroke();
+  ctx.fillStyle = '#2a3a5a'; ctx.font = 'bold 11px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('PIP', 248, 468);
+  // Coat hooks: Mum's old blue courier coat, elbows patched, and the empty hook.
+  ctx.fillStyle = '#6a4630'; ctx.fillRect(36, 150, 160, 12); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.strokeRect(36, 150, 160, 12);
+  for (const kx of [70, 150]) { ctx.fillStyle = '#d9a23a'; ctx.beginPath(); ctx.arc(kx, 168, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  const coat = ctx.createLinearGradient(40, 0, 104, 0);
+  coat.addColorStop(0, '#2b4466'); coat.addColorStop(0.6, '#3f5f8a'); coat.addColorStop(1, '#5d7fae');
+  ctx.beginPath(); ctx.moveTo(62, 170); ctx.lineTo(78, 170); ctx.quadraticCurveTo(100, 196, 102, 262); ctx.lineTo(42, 262); ctx.quadraticCurveTo(44, 196, 62, 170); ctx.closePath();
+  ctx.fillStyle = coat; ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = '#2b4466'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(60, 190); ctx.quadraticCurveTo(56, 226, 58, 258); ctx.moveTo(84, 196); ctx.quadraticCurveTo(88, 230, 86, 258); ctx.stroke();
+  for (const [px, py, c] of [[48, 226, '#a8506a'], [90, 222, '#c9a24a']]) {
+    ctx.fillStyle = c; ctx.fillRect(px, py, 12, 14); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1; ctx.strokeRect(px, py, 12, 14);
+    ctx.setLineDash([1.5, 2]); ctx.strokeStyle = '#f4ead4'; ctx.strokeRect(px + 2, py + 2, 8, 10); ctx.setLineDash([]);
+  }
+  ctx.strokeStyle = '#e2b34a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(43, 258); ctx.lineTo(101, 258); ctx.stroke();
+  ctx.strokeStyle = 'rgba(43,33,34,0.4)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(150, 172); ctx.quadraticCurveTo(170, 200, 150, 232); ctx.stroke(); ctx.setLineDash([]);
+
+  // ---- The hearth: a river-stone chimney breast and arch.
+  const cb = ctx.createLinearGradient(296, 0, 524, 0);
+  cb.addColorStop(0, '#9a8068'); cb.addColorStop(0.5, '#c8ae8a'); cb.addColorStop(1, '#8a7058');
+  ctx.fillStyle = cb; ctx.fillRect(330, 0, 160, 240);
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; ctx.strokeRect(330, -4, 160, 244);
+  for (let i = 0; i < 26; i++) {
+    const sx = 340 + hash(i * 3.1 + 1) * 140, sy = 10 + hash(i * 7.7) * 220, rx = 9 + hash(i * 1.7) * 9, ry = 6 + hash(i * 2.9) * 5;
+    ctx.fillStyle = ['#b49a7a', '#a08468', '#c4ad8e', '#8e7a64'][i % 4];
+    ctx.beginPath(); ctx.ellipse(sx, sy, rx, ry, hash(i) * 0.6 - 0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(43,33,34,0.55)'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,240,215,0.4)'; ctx.beginPath(); ctx.ellipse(sx - rx * 0.3, sy - ry * 0.35, rx * 0.45, ry * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // The arch of round stones and the firebox.
+  ctx.fillStyle = '#7a6450'; ctx.beginPath(); ctx.moveTo(296, gy); ctx.lineTo(296, 330); ctx.quadraticCurveTo(410, 236, 524, 330); ctx.lineTo(524, gy); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; ctx.stroke();
+  for (let k = 0; k < 15; k++) {
+    const a = Math.PI * (1.02 + k * 0.069);
+    const sx = 410 + Math.cos(a) * 104, sy = 360 + Math.sin(a) * 96;
+    ctx.fillStyle = ['#c4ad8e', '#a89074', '#b8a080'][k % 3];
+    ctx.beginPath(); ctx.ellipse(sx, sy, 15, 12, a, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(43,33,34,0.75)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,240,215,0.45)'; ctx.beginPath(); ctx.ellipse(sx - 4, sy - 4, 6, 4, a, 0, Math.PI * 2); ctx.fill();
+  }
+  for (const [sx, sy] of [[310, 400], [312, 446], [310, 488], [510, 402], [508, 448], [510, 488]]) {
+    ctx.fillStyle = '#b09878'; ctx.beginPath(); ctx.ellipse(sx, sy, 16, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(43,33,34,0.75)'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,240,215,0.4)'; ctx.beginPath(); ctx.ellipse(sx - 4, sy - 7, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  const fb = ctx.createRadialGradient(410, 470, 10, 410, 420, 120);
+  fb.addColorStop(0, lit ? '#6a2a10' : '#3a3434'); fb.addColorStop(1, '#140c0a');
+  ctx.fillStyle = fb; ctx.beginPath(); ctx.moveTo(330, gy); ctx.lineTo(330, 370); ctx.quadraticCurveTo(410, 300, 490, 370); ctx.lineTo(490, gy); ctx.closePath(); ctx.fill();
+  // Kettle on its hook.
+  ctx.strokeStyle = '#2a2222'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(410, 318); ctx.lineTo(410, 372); ctx.stroke();
+  const kg = ctx.createRadialGradient(400, 390, 4, 410, 398, 30);
+  kg.addColorStop(0, '#8a8a90'); kg.addColorStop(1, '#2e2e34');
+  ctx.fillStyle = kg; ctx.beginPath(); ctx.ellipse(410, 398, 26, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(434, 392); ctx.quadraticCurveTo(452, 384, 456, 372); ctx.lineWidth = 4; ctx.stroke();
+  ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(410, 378, 14, Math.PI, 0); ctx.stroke();
+  // Logs on the firedogs.
+  for (const [lx, ly, lw, la] of [[372, 470, 70, -0.15], [430, 474, 72, 0.18], [404, 458, 64, 0]]) {
+    ctx.save(); ctx.translate(lx, ly); ctx.rotate(la);
+    ctx.fillStyle = lit ? '#5a3420' : '#4a4040'; ctx.fillRect(-lw / 2, -9, lw, 18);
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.8; ctx.strokeRect(-lw / 2, -9, lw, 18);
+    ctx.fillStyle = lit ? '#c8946a' : '#8a8078'; ctx.beginPath(); ctx.ellipse(lw / 2, 0, 5, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  if (lit) {
+    // The fire: layered flames, a hot heart, sparks drifting up the flue.
+    glow(ctx, 410, 440, 260, '#ffb04a', 0.55);
+    for (const [fx, fh, fw, c] of [[372, 92, 26, '#e0542a'], [446, 86, 24, '#e0542a'], [410, 120, 34, '#f07a2a'], [392, 84, 20, '#f6a83a'], [428, 92, 20, '#f6a83a'], [410, 70, 16, '#ffe08a']]) {
+      ctx.beginPath(); ctx.moveTo(fx - fw, 468);
+      ctx.bezierCurveTo(fx - fw, 468 - fh * 0.5, fx - fw * 0.2, 468 - fh * 0.7, fx, 468 - fh);
+      ctx.bezierCurveTo(fx + fw * 0.3, 468 - fh * 0.6, fx + fw, 468 - fh * 0.45, fx + fw, 468);
+      ctx.closePath(); ctx.fillStyle = c; ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(120,30,10,0.7)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(390, 466); ctx.bezierCurveTo(388, 420, 404, 396, 410, 348); ctx.stroke();
+    ctx.fillStyle = '#fff2b0';
+    for (let i = 0; i < 14; i++) { ctx.beginPath(); ctx.arc(370 + hash(i * 5.3) * 80, 300 + hash(i * 3.7) * 120, 1.3 + hash(i) * 1.3, 0, Math.PI * 2); ctx.fill(); }
+  } else {
+    // Cold grey ash with one stubborn ember, and a chill blue in the firebox.
+    ctx.fillStyle = '#8a8480'; ctx.beginPath(); ctx.ellipse(410, 484, 70, 12, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(200,200,200,0.5)';
+    for (let i = 0; i < 18; i++) { ctx.beginPath(); ctx.arc(350 + hash(i * 2.2) * 120, 478 + hash(i * 6.6) * 12, 2 + hash(i) * 3, 0, Math.PI * 2); ctx.fill(); }
+    glow(ctx, 426, 482, 26, '#ff7a3a', 0.6);
+    ctx.fillStyle = '#ff8a3a'; ctx.beginPath(); ctx.arc(426, 482, 3, 0, Math.PI * 2); ctx.fill();
+  }
+  // The mantel: a thick oak shelf with grain and a lit front edge.
+  inkShape(ctx, [[284, 232], [536, 232], [540, 250], [280, 250]], rnd, '#7a4a2c', PAL.ink, 0.5, 2.5);
+  ctx.strokeStyle = 'rgba(30,16,8,0.45)'; ctx.lineWidth = 1;
+  for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(290, 238 + k * 4); ctx.bezierCurveTo(360, 236 + k * 4, 440, 242 + k * 4, 530, 238 + k * 4); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(255,214,160,0.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(286, 234); ctx.lineTo(534, 234); ctx.stroke();
+  ctx.fillStyle = 'rgba(20,10,6,0.35)'; ctx.fillRect(286, 250, 250, 8);
+  // On the mantel: young Moss's portrait, a cup of pencils, the empty seal box, a candle.
+  inkShape(ctx, [[300, 230], [348, 230], [348, 176], [300, 176]], rnd, '#d9a23a', PAL.ink, 0.3, 2);
+  ctx.fillStyle = '#f2e6c8'; ctx.fillRect(306, 182, 36, 42);
+  ctx.fillStyle = '#c9c0b6'; ctx.beginPath(); ctx.arc(324, 198, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(318, 190, 4, 0, Math.PI * 2); ctx.arc(330, 190, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#3f5f8a'; ctx.fillRect(316, 206, 16, 16);
+  ctx.fillStyle = '#a46d3a'; ctx.fillRect(328, 210, 8, 8);
+  inkShape(ctx, [[368, 230], [388, 230], [386, 206], [370, 206]], rnd, '#e9dcc0', PAL.ink, 0.3, 1.6);
+  for (const [px, c] of [[372, '#c23a2e'], [377, '#2f5a6c'], [382, '#4a7a3a']]) { ctx.fillStyle = c; ctx.fillRect(px, 194, 3, 14); }
+  inkShape(ctx, [[400, 230], [436, 230], [436, 216], [400, 216]], rnd, '#c9a24a', PAL.ink, 0.3, 1.6);
+  ctx.fillStyle = '#5a1a1a'; ctx.fillRect(404, 219, 28, 7);
+  ctx.fillStyle = '#e8d8a8'; ctx.beginPath(); ctx.moveTo(400, 216); ctx.lineTo(436, 216); ctx.lineTo(430, 204); ctx.lineTo(406, 204); ctx.closePath(); ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.fillStyle = '#f7f0e0'; ctx.fillRect(492, 196, 12, 34); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.2; ctx.strokeRect(492, 196, 12, 34);
+  glow(ctx, 498, 186, 60, '#ffd27a', 0.5);
+  ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.ellipse(498, 186, 4, 8, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff0b8'; ctx.beginPath(); ctx.ellipse(498, 188, 2, 4, 0, 0, Math.PI * 2); ctx.fill();
+  for (const [hx, c] of [[450, '#e8c070'], [462, '#c84a5a'], [474, '#f4f0e0']]) {
+    ctx.strokeStyle = '#4a7a3a'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(462, 230); ctx.lineTo(hx, 206); ctx.stroke();
+    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(hx, 205, 3.5, 0, Math.PI * 2); ctx.fill();
+  }
+  inkShape(ctx, [[454, 230], [470, 230], [468, 216], [456, 216]], rnd, '#6a8aa0', PAL.ink, 0.2, 1.4);
+  // The empty wood basket by the hearth (full once the kindling has come).
+  inkShape(ctx, [[530, gy + 4], [590, gy + 4], [596, 450], [524, 450]], rnd, '#a8743f', PAL.ink, 0.6, 2.2);
+  ctx.strokeStyle = 'rgba(70,40,20,0.7)'; ctx.lineWidth = 1.2;
+  for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(526 + k * 2, 462 + k * 11); ctx.lineTo(594 - k * 2, 462 + k * 11); ctx.stroke(); }
+  for (let k = 0; k < 7; k++) { ctx.beginPath(); ctx.moveTo(534 + k * 9, 452); ctx.lineTo(536 + k * 8.4, gy + 2); ctx.stroke(); }
+  if (lit) {
+    ctx.strokeStyle = '#7a5a32'; ctx.lineWidth = 3;
+    for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.moveTo(534 + k * 9, 452); ctx.lineTo(530 + k * 10, 424 - (k % 2) * 6); ctx.stroke(); }
+    ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(530, 440); ctx.lineTo(592, 438); ctx.stroke();
+  }
+
+  // ---- Right: Mum's patchwork armchair, her knitting, Pip's little bed.
+  const chair = ctx.createLinearGradient(900, 0, 1070, 0);
+  chair.addColorStop(0, '#5a2e4e'); chair.addColorStop(0.5, '#8a4a72'); chair.addColorStop(1, '#5a2e4e');
+  ctx.beginPath(); ctx.moveTo(910, 500); ctx.lineTo(910, 330); ctx.quadraticCurveTo(912, 276, 990, 272); ctx.quadraticCurveTo(1066, 276, 1068, 330); ctx.lineTo(1068, 500); ctx.closePath();
+  ctx.fillStyle = chair; ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = 'rgba(40,16,32,0.55)';
+  for (const [bx, by] of [[950, 312], [990, 300], [1030, 312], [970, 350], [1010, 350]]) { ctx.beginPath(); ctx.arc(bx, by, 3, 0, Math.PI * 2); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(40,16,32,0.4)'; ctx.lineWidth = 1.2;
+  for (const [ax, ay, bx, by] of [[950, 312, 970, 350], [990, 300, 970, 350], [990, 300, 1010, 350], [1030, 312, 1010, 350]]) { ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); }
+  for (const ax of [896, 1052]) {
+    const ag = ctx.createLinearGradient(ax, 0, ax + 30, 0);
+    ag.addColorStop(0, '#6a3a5a'); ag.addColorStop(1, '#4a2240');
+    ctx.beginPath(); ctx.roundRect(ax, 380, 30, 120, 12); ctx.fillStyle = ag; ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.2; ctx.stroke();
+  }
+  // A knitted blanket in green and cream squares over the chair arm.
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
+    ctx.fillStyle = (r + c) % 2 ? '#6f8a4a' : '#efe4cc';
+    ctx.fillRect(1040 + c * 14, 372 + r * 16, 14, 16);
+  }
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.6; ctx.strokeRect(1040, 372, 42, 64);
+  ctx.strokeStyle = '#d9c99a'; ctx.lineWidth = 1.2;
+  for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.moveTo(1042 + k * 7, 436); ctx.lineTo(1041 + k * 7, 446); ctx.stroke(); }
+  // Knitting basket: wool balls, needles, half a red scarf.
+  inkShape(ctx, [[946, 538], [1046, 538], [1052, 498], [940, 498]], rnd, '#b8864a', PAL.ink, 0.5, 2.2);
+  ctx.strokeStyle = 'rgba(80,46,20,0.7)'; ctx.lineWidth = 1.2;
+  for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(942 + k, 508 + k * 10); ctx.lineTo(1050 - k, 508 + k * 10); ctx.stroke(); }
+  for (const [bx, by, c] of [[970, 492, '#c8463a'], [1000, 488, '#6f8a4a'], [1026, 494, '#efe4cc']]) {
+    ctx.beginPath(); ctx.arc(bx, by, 13, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.strokeStyle = 'rgba(43,33,34,0.4)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(bx, by, 8, 0.3, 2.4); ctx.stroke(); ctx.beginPath(); ctx.arc(bx + 2, by - 1, 5, 3, 5.2); ctx.stroke();
+  }
+  ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(984, 500); ctx.lineTo(1012, 452); ctx.moveTo(996, 502); ctx.lineTo(1030, 458); ctx.stroke();
+  ctx.fillStyle = PAL.accent; ctx.beginPath(); ctx.moveTo(1004, 466); ctx.lineTo(1024, 470); ctx.lineTo(1036, 540); ctx.lineTo(1020, 544); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.strokeStyle = '#8f2a22'; ctx.lineWidth = 1;
+  for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.moveTo(1008 + k * 2.2, 478 + k * 11); ctx.lineTo(1024 + k * 2, 481 + k * 11); ctx.stroke(); }
+  // Pip's little bed under a child's drawing.
+  inkShape(ctx, [[1150, 260], [1240, 260], [1240, 330], [1150, 330]], rnd, '#f6efdc', PAL.ink, 0.4, 1.6);
+  ctx.strokeStyle = '#3f5f8a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(1196, 312, 16, Math.PI, 0); ctx.stroke();
+  ctx.fillStyle = '#6a4630'; ctx.beginPath(); ctx.arc(1196, 296, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(1166, 320); ctx.lineTo(1172, 304); ctx.lineTo(1178, 320); ctx.stroke();
+  ctx.beginPath(); ctx.arc(1172, 300, 4, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#c8463a'; ctx.beginPath(); ctx.arc(1226, 276, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = PAL.accent; ctx.beginPath(); ctx.arc(1195, 262, 3, 0, Math.PI * 2); ctx.fill();
+  const bed = ctx.createLinearGradient(0, 400, 0, 520);
+  bed.addColorStop(0, '#9a6a42'); bed.addColorStop(1, '#5a3a24');
+  ctx.fillStyle = bed; ctx.fillRect(1078, 396, 18, 120); ctx.fillRect(1250, 420, 16, 96);
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.strokeRect(1078, 396, 18, 120); ctx.strokeRect(1250, 420, 16, 96);
+  ctx.fillStyle = '#d9a23a'; ctx.beginPath(); ctx.arc(1087, 392, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f2e8d6'; ctx.beginPath(); ctx.ellipse(1124, 446, 26, 13, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // The quilt: thirty winters of Mum's old envelopes, stamps and all.
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(1094, 456); ctx.quadraticCurveTo(1170, 444, 1252, 452); ctx.lineTo(1258, 506); ctx.quadraticCurveTo(1176, 516, 1092, 508); ctx.closePath();
+  ctx.fillStyle = '#efe0c0'; ctx.fill(); ctx.clip();
+  const EN = ['#f3e6c6', '#cfe1ea', '#f2d0c0', '#e1ecc8', '#e8d4f0'];
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) {
+    const ex = 1094 + c * 21, ey = 446 + r * 21;
+    ctx.fillStyle = EN[(r * 3 + c) % EN.length]; ctx.fillRect(ex, ey, 21, 21);
+    ctx.strokeStyle = 'rgba(43,33,34,0.55)'; ctx.lineWidth = 1; ctx.strokeRect(ex, ey, 21, 21);
+    ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex + 10.5, ey + 9); ctx.lineTo(ex + 21, ey); ctx.stroke();
+    ctx.fillStyle = ['#c23a2e', '#2f5a6c', '#4a7a3a', '#c9a24a'][(r + c) % 4]; ctx.fillRect(ex + 14, ey + 13, 5, 5);
+  }
+  ctx.restore();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(1094, 456); ctx.quadraticCurveTo(1170, 444, 1252, 452); ctx.lineTo(1258, 506); ctx.quadraticCurveTo(1176, 516, 1092, 508); ctx.closePath(); ctx.stroke();
+
+  // ---- The floor: planks with grain, and a braided rag rug.
+  const fl = ctx.createLinearGradient(0, gy, 0, SCENE_H);
+  fl.addColorStop(0, '#6a4630'); fl.addColorStop(1, '#4a2e1c');
+  ctx.fillStyle = fl; ctx.fillRect(0, gy, W, SCENE_H - gy);
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+  ctx.strokeStyle = 'rgba(30,16,8,0.6)'; ctx.lineWidth = 1.6;
+  for (let yy = gy + 30; yy < SCENE_H; yy += 34) { ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(W, yy + 2); ctx.stroke(); }
+  plankGrain(ctx, gy);
+  const RUG = ['#8a4a72', '#c8a060', '#6f8a4a', '#b8402f', '#e9dcc0', '#3f5f8a', '#c8a060'];
+  for (let k = 0; k < RUG.length; k++) {
+    ctx.beginPath(); ctx.ellipse(660, 572, 250 - k * 30, 50 - k * 6.5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = RUG[k]; ctx.fill();
+    ctx.strokeStyle = 'rgba(30,16,8,0.45)'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,240,210,0.25)'; ctx.lineWidth = 1;
+    for (let t = 0; t < 40; t++) {
+      const a = (t / 40) * Math.PI * 2, rx = 250 - k * 30 - 7, ry = 50 - k * 6.5 - 2;
+      if (rx < 8 || ry < 3) break;
+      const bx = 660 + Math.cos(a) * rx, by = 572 + Math.sin(a) * ry;
+      ctx.beginPath(); ctx.moveTo(bx - 3, by - 1.5); ctx.lineTo(bx + 3, by + 1.5); ctx.stroke();
+    }
+  }
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(660, 572, 250, 50, 0, 0, Math.PI * 2); ctx.stroke();
+  // Firelight spilling across the floor, or a cold blue hush before it.
+  if (lit) {
+    glow(ctx, 430, 560, 360, '#ffb04a', 0.35);
+  } else {
+    ctx.fillStyle = 'rgba(70,90,140,0.16)'; ctx.fillRect(0, 0, W, SCENE_H);
+  }
+  // Pip's muddy little footprints from the door.
+  ctx.fillStyle = 'rgba(40,24,14,0.4)';
+  for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.ellipse(196 + k * 30, 528 + (k % 2) * 10, 5, 3, 0, 0, Math.PI * 2); ctx.fill(); }
+}
+
+// The wood's thank-you for Mum: a bundle of pine kindling tied with red
+// string on top of the post office's parcel stack, with a luggage tag.
+// Its own seed, so the post office's painting is not disturbed.
+function kindlingBundle(ctx) {
+  const r = mulberry32(4242);
+  ctx.save();
+  ctx.translate(0, 12); // resting on the top parcel
+  glow(ctx, 968, 512, 60, '#ffe9a8', 0.3);
+  for (let k = 0; k < 9; k++) {
+    const y0 = 500 + (k % 3) * 5 - Math.floor(k / 3) * 4, tilt = (hash(k * 2.7) - 0.5) * 0.16;
+    ctx.save(); ctx.translate(968, y0); ctx.rotate(tilt);
+    ctx.fillStyle = ['#a8743f', '#8a5a32', '#c08a52'][k % 3]; ctx.fillRect(-44, -3, 88, 6);
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.2; ctx.strokeRect(-44, -3, 88, 6);
+    ctx.fillStyle = '#e8c89a'; ctx.beginPath(); ctx.ellipse(44, 0, 2, 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  // Pine needles still on a few twigs.
+  ctx.strokeStyle = '#4a6a3a'; ctx.lineWidth = 1.2;
+  for (let k = 0; k < 10; k++) { const nx = 924 + k * 4; ctx.beginPath(); ctx.moveTo(nx, 494); ctx.lineTo(nx - 6, 484 - (k % 3) * 3); ctx.stroke(); }
+  ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2.6;
+  inkLine(ctx, [[952, 486], [954, 512]], r, 0.3); inkLine(ctx, [[984, 486], [982, 512]], r, 0.3);
+  // The tag: FOR MOSS.
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(984, 496); ctx.lineTo(1000, 474); ctx.stroke();
+  inkShape(ctx, [[994, 462], [1032, 458], [1034, 476], [996, 480]], r, '#f6efdc', PAL.ink, 0.2, 1.4);
+  ctx.fillStyle = PAL.ink; ctx.font = 'bold 9px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('FOR MOSS', 1014, 469);
+  ctx.restore();
 }

@@ -1,5 +1,5 @@
-// ROLE: the wood remembers — 25 remembered lines across all ten characters and
-// the 21 deeds they can remember. When Pip talks to someone after helping
+// ROLE: the wood remembers — 36 remembered lines across all twelve characters and
+// the 25 deeds they can remember. When Pip talks to someone after helping
 // them (or a friend of theirs), the first matching row below replaces their
 // greeting once, with a gold "remembers…" tag beside their name; the satchel
 // strip keeps a running "The wood remembers" list of Pip's deeds in the order
@@ -11,7 +11,7 @@ export const MEMORIES = [
   { who: 'bramble', when: ['ciderGiven', 'chestnutGiven'], tag: 'remembers the cider and the chestnut',
     line: '“Cider for my throat and a hot chestnut for my belly. I’ll remember that, Pip — and so will the whole wood.”' },
   { who: 'bramble', when: ['magpieLetter', 'askedBox'], tag: 'remembers you put the magpie’s post first',
-    line: '“You found the magpie her letter before you found your own supper. The key’s under the third toadstool step, Pip.”' },
+    line: '“You found the magpie her letter before your own supper — just like your mum. The key’s under the third toadstool step, Pip.”' },
   { who: 'bramble', when: ['ciderGiven'], tag: 'remembers Newt’s cider',
     line: '“You carried Newt’s cider all the way up here for an old toad. I won’t forget it, little one.”' },
   { who: 'magpie', when: ['magpieLetter', 'scarfGiven'], tag: 'saw you return Hoot’s scarf',
@@ -58,6 +58,29 @@ export const MEMORIES = [
     line: '“Ah — the courier who found my spectacles! Now I can see you’re a mouse, not a badger.”' },
   { who: 'hazel', when: ['fallsSing'], tag: 'heard the falls ring',
     line: '“Did you hear? The Frozen Falls are ringing again! I counted every note from my window.”' },
+  { who: 'inkwell', when: ['bookOpen', 'fallsSing'], tag: 'wrote down the falls ringing',
+    line: '“I heard Tumble’s falls through the roots and wrote it first on your page: ‘The falls rang again, because of Pip.’”' },
+  { who: 'inkwell', when: ['grandadAwake'], tag: 'heard you woke Grandad Newt',
+    line: '“Grandad Newt, awake after ninety snows? Your mum tried for years. I’ll want that on your page, Pip.”' },
+  { who: 'inkwell', when: ['magpieLetter'], tag: 'heard the magpie’s letter came first',
+    line: '“The magpie has already told the whole library her letter came first. News flies fast down here.”' },
+  { who: 'beetle', when: ['bookOpen'], tag: 'heard about your page in the Book',
+    line: '“Inkwell says you’ve begun your own page in the Book of the Wood, right beside your mum’s. Moss would be so proud.”' },
+  { who: 'grandad', when: ['bookOpen'], tag: 'heard about your page in the Book',
+    line: '“A page of your own in the Book, beside your mother’s! I sailed with her uncle, you know. Good courier stock.”' },
+  // v7: Mum, and the wood noticing her fire.
+  { who: 'mum', when: ['hearthLit', 'grandadAwake'], tag: 'heard you woke Grandad Newt',
+    line: '“Grandad Newt, awake? I sang sea songs up that loft ladder for thirty winters and never stirred a whisker. Oh, Pip.”' },
+  { who: 'mum', when: ['hearthLit', 'magpieLetter'], tag: 'heard the magpie’s letter came first',
+    line: '“The magpie was at my window, boasting her letter came first. That’s how I always did my round, love. You never saw me do it.”' },
+  { who: 'inkwell', when: ['mumSeal'], tag: 'pressed Mum’s seal on your page',
+    line: '“Moss’s acorn, under your name. Forty winters I’ve kept this Book, and I’ve never seen two pages hold paws.”' },
+  { who: 'bramble', when: ['hearthLit'], tag: 'saw smoke from your mum’s chimney',
+    line: '“Smoke from your mum’s chimney again! I’ve watched it cold all week. Warm hearth, warm heart, little one.”' },
+  { who: 'beetle', when: ['hearthLit'], tag: 'heard Moss’s fire is lit',
+    line: '“Your mum’s fire is lit! I’ve worried about Moss all autumn. You’re a good mouse, Pip — she says so to everyone.”' },
+  { who: 'hazel', when: ['mumSeal'], tag: 'heard about Mum’s seal',
+    line: '“Inkwell says your mum’s seal is on your page now. Moss brought my first-ever letter, you know. Now you bring them.”' },
 ];
 
 // Deeds the wood keeps count of, in the words of the satchel strip.
@@ -83,6 +106,10 @@ export const DEEDS = [
   { flag: 'walnutGiven', text: 'Walnut for Mrs Beetle' },
   { flag: 'moleSees', text: 'Spectacles back to Tumble' },
   { flag: 'fallsSing', text: 'The Frozen Falls ring again' },
+  { flag: 'inkwellQuill', text: 'Quill back to Inkwell' },
+  { flag: 'bookOpen', text: 'Own page in the Book of the Wood' },
+  { flag: 'hearthLit', text: 'Mum’s hearth lit again' },
+  { flag: 'mumSeal', text: 'Mum’s seal on Pip’s page' },
 ];
 
 // Record newly done deeds, in the order Pip did them.

@@ -2,8 +2,8 @@
 // The hook lives here: the wood remembers what Pip did, and lines change for it.
 export function freshState() {
   return {
-    scene: 'market', // one of the 13 scenes in scenes.js SCENE_ORDER
-    minutesLeft: 160, // the first snow falls when this hits 0 (config SNOW_MINUTES)
+    scene: 'market', // one of the 15 scenes in scenes.js SCENE_ORDER
+    minutesLeft: 205, // the first snow falls when this hits 0 (config SNOW_MINUTES)
     inventory: ['letterMagpie', 'letterBeetle', 'letterNewt', 'letterBee', 'letterHazel'], // item ids, in pick-up order; Pip starts with tonight's five letters
     selected: null, // selected inventory item id, or null
     flags: {
@@ -46,6 +46,15 @@ export function freshState() {
       candleLit: false, // set Queen Clover's candle in the Oak's knot-hole (the third secret)
       feastHoney: false, // brought the honey pot to Mrs Crumb's bakery
       walnutGiven: false, // gave Hazel's walnut to Mrs Beetle for Mr Beetle's larder
+      // v5–v6: the Frozen Falls and the Root Library.
+      hasSpecs: false, moleSees: false, fallsSing: false, // Tumble's spectacles, then his ice chime on the falls
+      hasQuill: false,
+      inkwellQuill: false, // gave Inkwell the hedgehog back his quill (got Mum's page)
+      bookOpen: false, // Pip's own page begun in the Book of the Wood, beside Mum's
+      // v7: Mum's Burrow.
+      hasKindling: false, // the wood's pine kindling for Mum, from the post office
+      hearthLit: false, // lit Mum's cold hearth (got Mum's brass seal)
+      mumSeal: false, // pressed Mum's seal under Pip's page in the Book of the Wood
       doorOpen: false,
       boxOiled: false,
       boxTuned: false, // the comb has all its teeth again
