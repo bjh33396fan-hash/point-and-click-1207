@@ -1,5 +1,6 @@
 // ROLE: the folk of the wood — Pip the courier mouse, Bramble the toad, the
-// magpie, Newt the miller and Grandad Newt in his nightcap, each hand-drawn from ellipses and ink lines.
+// magpie, Newt the miller and Grandad Newt in his nightcap, Mrs Beetle, Hoot the owl,
+// Hazel the squirrel and Queen Clover the bee, each hand-drawn from ellipses and ink lines.
 // Silhouettes read at a glance: Pip small with round ears, red scarf and a
 // satchel; Bramble wide and green in a striped apron; the magpie black and
 // white on her signpost; Newt orange and floury by his mill.
@@ -307,4 +308,110 @@ export function drawOwl(ctx, x, y, s, scarf) {
 // Draw Pip at the state position, thimble held up once Pip carries the oil.
 export function drawPip(ctx, state) {
   drawMouse(ctx, state.pip.x, state.pip.y, 1.0, state.pip.face, state.flags.hasOil ? 'oil' : null);
+}
+
+// Hazel the squirrel at (x, y) = feet, s ≈ 1 is 150px tall: russet body, a
+// great curled tail behind, tufted ears, a green knitted waistcoat and a
+// pencil behind one ear for her winter list.
+export function drawSquirrel(ctx, x, y, s) {
+  const rnd = mulberry32(Math.round(x * 7 + y * 3));
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // The tail: a big S-curve plume behind her.
+  inkShape(ctx, [[20, -20], [70, -40], [84, -100], [60, -150], [24, -160], [10, -130], [40, -120], [52, -90], [36, -50], [10, -40]], rnd, '#b5602e', PAL.ink, 1.5, 2.5);
+  ctx.strokeStyle = '#d98a4a'; ctx.lineWidth = 2;
+  for (let i = 0; i < 6; i++) inkLine(ctx, [[40 + rnd() * 30, -60 - i * 16], [56 + rnd() * 20, -70 - i * 16]], rnd, 0.6);
+  // Body, waistcoat, and a pale belly.
+  blob(ctx, 0, -48, 30, 42, '#b5602e');
+  blob(ctx, 0, -40, 18, 28, '#f1d9b0', 2);
+  inkShape(ctx, [[-28, -70], [-6, -74], [-10, -20], [-26, -26]], rnd, '#4a7a3a', PAL.ink, 0.4, 2);
+  inkShape(ctx, [[28, -70], [6, -74], [10, -20], [26, -26]], rnd, '#4a7a3a', PAL.ink, 0.4, 2);
+  ctx.fillStyle = '#e3b341';
+  for (const by of [-60, -46, -32]) { ctx.beginPath(); ctx.arc(-8, by, 2.5, 0, Math.PI * 2); ctx.fill(); }
+  // Feet and paws holding a walnut.
+  blob(ctx, -14, -4, 12, 6, '#8c4a2a', 2);
+  blob(ctx, 14, -4, 12, 6, '#8c4a2a', 2);
+  blob(ctx, 0, -56, 11, 9, '#a8743f', 1.8);
+  blob(ctx, -12, -58, 7, 6, '#b5602e', 1.8);
+  blob(ctx, 12, -58, 7, 6, '#b5602e', 1.8);
+  // Head with tufted ears.
+  blob(ctx, 0, -104, 26, 24, '#b5602e');
+  inkShape(ctx, [[-18, -118], [-24, -146], [-6, -124]], rnd, '#b5602e', PAL.ink, 0.3, 2);
+  inkShape(ctx, [[18, -118], [24, -146], [6, -124]], rnd, '#b5602e', PAL.ink, 0.3, 2);
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2;
+  inkLine(ctx, [[-24, -146], [-26, -152]], rnd, 0.2); inkLine(ctx, [[24, -146], [26, -152]], rnd, 0.2);
+  blob(ctx, 0, -96, 13, 10, '#f1d9b0', 1.6);
+  ctx.fillStyle = PAL.ink;
+  ctx.beginPath(); ctx.arc(-10, -108, 3.6, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(10, -108, 3.6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff3d6';
+  ctx.beginPath(); ctx.arc(-9, -109.5, 1.2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(11, -109.5, 1.2, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#5a2e22'; ctx.beginPath(); ctx.ellipse(0, -98, 4, 3, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(0, -94, 5, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+  // A pencil tucked behind her ear.
+  inkShape(ctx, [[16, -130], [34, -142], [36, -138], [18, -126]], rnd, '#e3b341', PAL.ink, 0.1, 1.4);
+  ctx.restore();
+}
+
+// Queen Clover the bee at (x, y) = the bottom of her body, s ≈ 1 is 130px
+// tall: a round striped body, a tiny gold crown, glassy wings, and the lost
+// knitted mittens on her front feet once Pip brings them.
+export function drawBee(ctx, x, y, s, mittens) {
+  const rnd = mulberry32(Math.round(x * 11 + y));
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // Wings behind, pale and glassy.
+  ctx.fillStyle = 'rgba(220,240,250,0.7)'; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2;
+  for (const [dx, rot] of [[-30, -0.5], [30, 0.5]]) {
+    ctx.beginPath(); ctx.ellipse(dx, -96, 30, 18, rot, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  // Legs.
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5;
+  for (const dx of [-16, 0, 16]) inkLine(ctx, [[dx, -12], [dx * 1.4, 4]], rnd, 0.2);
+  // The striped body.
+  blob(ctx, 0, -48, 40, 44, '#f2c84b');
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(0, -48, 39, 43, 0, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = '#2b2122';
+  for (const sy of [-66, -42, -18]) ctx.fillRect(-44, sy, 88, 11);
+  ctx.restore();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.ellipse(0, -48, 40, 44, 0, 0, Math.PI * 2); ctx.stroke();
+  // Head with big shiny eyes and curling feelers.
+  blob(ctx, 0, -106, 26, 22, '#2b2122');
+  blob(ctx, -10, -108, 8, 9, '#f4ead4', 1.6);
+  blob(ctx, 10, -108, 8, 9, '#f4ead4', 1.6);
+  ctx.fillStyle = PAL.ink;
+  ctx.beginPath(); ctx.arc(-9, -107, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(11, -107, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff3d6';
+  ctx.beginPath(); ctx.arc(-8, -109, 1.4, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(12, -109, 1.4, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#f2b6c8'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, -96, 5, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2;
+  inkLine(ctx, [[-8, -126], [-16, -146], [-24, -148]], rnd, 0.3);
+  inkLine(ctx, [[8, -126], [16, -146], [24, -148]], rnd, 0.3);
+  ctx.fillStyle = PAL.ink;
+  ctx.beginPath(); ctx.arc(-24, -148, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(24, -148, 3, 0, Math.PI * 2); ctx.fill();
+  // A tiny gold crown.
+  inkShape(ctx, [[-14, -124], [14, -124], [16, -140], [8, -132], [0, -144], [-8, -132], [-16, -140]], rnd, '#e3b341', PAL.ink, 0.2, 1.8);
+  // Front feet: bare and shivering, or snug in the orange mittens.
+  if (mittens) {
+    blob(ctx, -30, -50, 9, 11, '#d9822b', 1.8);
+    blob(ctx, 30, -50, 9, 11, '#d9822b', 1.8);
+  } else {
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5;
+    inkLine(ctx, [[-34, -56], [-44, -46]], rnd, 0.6); inkLine(ctx, [[34, -56], [44, -46]], rnd, 0.6);
+    ctx.strokeStyle = 'rgba(200,225,245,0.9)'; ctx.lineWidth = 1.5;
+    for (const dx of [-52, 52]) { inkLine(ctx, [[dx, -70], [dx + 4, -62]], rnd, 0.3); inkLine(ctx, [[dx - 4, -60], [dx, -52]], rnd, 0.3); }
+  }
+  ctx.restore();
 }

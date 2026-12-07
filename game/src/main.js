@@ -6,11 +6,11 @@ import { W, H, SCENE_H, PAL } from './config.js';
 import { freshState, hasItem, addItem, removeItem, remember, log, spendMinutes, stateSummary } from './state.js';
 import { SCENES } from './scenes.js';
 import { hotspotsFor, hotspotVisible } from './hotspots.js';
-import { ITEMS } from './items.js';
+import { ITEMS, slotRect, SATCHEL_SLOTS } from './items.js';
 import { findCombo, WRONG_COMBO_LINES } from './combos.js';
 import { DIALOGUE, dialogueStep } from './dialogue.js';
 import { paintScene } from './painters.js';
-import { drawPip, drawToad, drawMagpie, drawNewt, drawBeetle, drawOwl, drawGrandad } from './characters.js';
+import { drawPip, drawToad, drawMagpie, drawNewt, drawBeetle, drawOwl, drawGrandad, drawBee, drawSquirrel } from './characters.js';
 import { drawTopBar, drawInventory, drawHotspotLabels, drawDialogue, drawToast, drawWinCard, drawSnowCard, drawCursorTip, hotspotCenter } from './ui.js';
 import { makeMouse, hotspotAt, exitAt, slotAt, dialogueChoiceAt, handleKey } from './input.js';
 import { applyShot } from './shots.js';
@@ -28,7 +28,8 @@ const params = new URLSearchParams(location.search);
 if (params.get('shot')) applyShot(state, params.get('shot'));
 
 // Which flag an item sets when Pip picks it up.
-const TAKE_FLAG = { oil: 'hasOil', pin: 'hasPin', key: 'hasKey', snowdrop: 'hasSnowdrop', parcel: 'hasParcel', scarf: 'hasScarf', cake: 'hasCake', chestnut: 'hasChestnut', tea: 'hasTea' };
+const TAKE_FLAG = { oil: 'hasOil', pin: 'hasPin', key: 'hasKey', snowdrop: 'hasSnowdrop', parcel: 'hasParcel', scarf: 'hasScarf', cake: 'hasCake', chestnut: 'hasChestnut', tea: 'hasTea',
+  mittens: 'hasMittens', stamp: 'hasStamp', salt: 'hasSalt', berries: 'hasBerries', reed: 'hasReed', bottle: 'hasBottle', glowcap: 'hasGlowcap' };
 
 function toast(text) {
   state.toast = { text };
@@ -36,8 +37,11 @@ function toast(text) {
 }
 
 function walkTo(x, y) {
-  // At the Willow Stream Pip keeps to the bank and never walks into the water.
-  if (state.scene === 'willow') y = Math.min(y, 499);
+  // Some scenes keep Pip on the bank (Willow Stream: never into the water;
+  // Lily Pond: never past the near bank).
+  const sc = SCENES[state.scene];
+  if (sc.pipMaxY) y = Math.min(y, sc.pipMaxY);
+  if (sc.pipMinY) y = Math.max(y, sc.pipMinY);
   state.walkTarget = { x, y };
   state.pip.face = x >= state.pip.x ? 1 : -1;
 }
@@ -180,7 +184,7 @@ function playClick(x, y) {
   const e = exitAt(state, x, y);
   if (e) {
     if (e.needs && !state.flags[e.needs]) {
-      toast('The way up is shut — the oak door is still locked.');
+      toast(e.lockedLine || 'The way up is shut — the oak door is still locked.');
       return;
     }
     state.scene = e.to;
@@ -258,10 +262,15 @@ function draw() {
   // Mrs Beetle waits on her doorstep for the post (and goes to bed once she
   // has her snowdrop).
   if (state.scene === 'oakdoor' && !state.flags.snowdropGiven) drawBeetle(ctx, 1110, 516, 0.95);
+  // Queen Clover on the Bee Tree step; Hazel among her sacks.
+  if (state.scene === 'beetree') drawBee(ctx, 790, 446, 0.95, state.flags.beeWarm);
+  if (state.scene === 'nutstore') drawSquirrel(ctx, 840, 500, 1.0);
   // The wood remembers: once the song plays, everyone Pip brought post or a
   // kindness to comes up the stairs to listen.
   if (state.scene === 'hollow' && state.flags.boxPlaying) {
     const f = state.flags;
+    if (f.hazelLetter) drawSquirrel(ctx, 1200, 474, 0.55);
+    if (f.beeWarm) drawBee(ctx, 520, 250, 0.45, true);
     if (f.ciderGiven) drawToad(ctx, 140, 612, 0.8);
     if (f.newtLetter) drawNewt(ctx, 300, 606, 0.72);
     if (f.beetleLetter) drawBeetle(ctx, 400, 612, 0.8);
@@ -297,67 +306,122 @@ function draw() {
 // ---- self-play check: ?play=1 clicks the whole winning path through the same
 // clickAt() the canvas uses, then writes the result into the page title. ----
 if (params.get('play')) {
-  // Satchel slot i is centred at x = 70 + 104 * i, y = 679.
+  // Item selects are by id: ['select …', 'sel', itemId] clicks that item's
+  // satchel slot wherever it sits. The run fails if the satchel ever holds
+  // more than SATCHEL_SLOTS items.
   const steps = [
     ['talk to Bramble', 250, 410],
     ['ask how to wake the box', 220, 598],
     ['ask about the key', 220, 598],
     ['say thank you', 220, 598],
-    ['open the cart drawer', 502, 454], // satchel: magpie, beetle, newt letters, oil
-    ['take a honey cake from the bakery', 565, 374], // + cake
-    ['select the honey cake', 486, 679],
-    ['feed Sheldon the snail', 704, 226], // satchel: magpie, beetle, newt letters, oil
-    ['take nettle tea from the tea room', 760, 340], // + tea
-    ['select the magpie letter', 70, 679],
-    ['deliver it to the magpie', 1020, 250], // satchel: beetle, newt, oil, tea, pin
+    ['take a honey cake from the bakery', 565, 374],
+    ['select the honey cake', 'sel', 'cake'],
+    ['feed Sheldon the snail', 704, 226],
+    ['take nettle tea from the tea room', 760, 340],
+    ['select the magpie letter', 'sel', 'letterMagpie'],
+    ['deliver it to the magpie', 1020, 250], // + pin
+    ['go into the Acorn Post Office', 1185, 350],
+    ['take the mittens from lost property', 1040, 445],
+    ['back to the market', 110, 490],
     ['go down to the Willow Stream', 80, 485],
-    ['select the newt letter', 174, 679],
-    ['deliver it to Newt', 560, 425], // satchel: beetle, oil, tea, pin, cup
-    ['pick a snowdrop', 435, 455], // + snowdrop
+    ['select the newt letter', 'sel', 'letterNewt'],
+    ['deliver it to Newt', 560, 425], // + cup
+    ['go down to the Lily Pond', 85, 275],
+    ['cut a reed', 145, 400],
+    ['select the reed', 'sel', 'reed'],
+    ['pole the pads into a bridge', 640, 400],
+    ['fish out the bottle letter', 900, 478],
+    ['pick a glowcap', 335, 480],
+    ['cross the pads to the Bee Tree', 640, 195],
+    ['select Queen Clover’s letter', 'sel', 'letterBee'],
+    ['deliver it to Queen Clover', 790, 375], // + candle
+    ['select the mittens', 'sel', 'mittens'],
+    ['give Queen Clover her mittens', 790, 375], // + honey pot
+    ['back over the pads', 110, 490],
+    ['back up the stream', 1185, 555],
     ['go into the mill', 965, 226],
-    ['take a chestnut from the stove', 410, 400], // satchel: beetle, oil, tea, pin, cup, snowdrop, chestnut
     ['climb up to the loft', 1210, 120],
-    ['select the nettle tea', 278, 679],
-    ['wake Grandad Newt', 645, 430], // satchel: beetle, oil, pin, cup, snowdrop, chestnut
+    ['select the nettle tea', 'sel', 'tea'],
+    ['wake Grandad Newt', 645, 430],
+    ['select the bottle letter', 'sel', 'bottle'],
+    ['deliver it to Grandad Newt', 645, 430],
     ['back down to the mill', 1170, 490],
+    ['take a chestnut from the stove', 410, 400],
     ['back out to the stream', 110, 490],
+    ['pick a snowdrop', 435, 455],
     ['back to the market', 1185, 476],
-    ['select the cider cup', 382, 679],
-    ['give Bramble the cider', 250, 410], // satchel: beetle, oil, pin, snowdrop, chestnut
-    ['select the chestnut', 486, 679],
-    ['warm Bramble’s paws', 250, 410], // satchel: beetle, oil, pin, snowdrop
+    ['select the cider cup', 'sel', 'cup'],
+    ['give Bramble the cider', 250, 410],
+    ['select the chestnut', 'sel', 'chestnut'],
+    ['warm Bramble’s paws', 250, 410],
+    ['select the honey pot', 'sel', 'honeypot'],
+    ['give the honey to the bakery', 565, 374],
+    ['open the cart drawer', 502, 454], // + oil
+    ['go into the Acorn Post Office', 1185, 350],
+    ['take the snowflake stamp', 635, 364],
+    ['back to the market', 110, 490],
     ['go up to the oak door', 1185, 476],
-    ['take the key from the third step', 650, 490], // + key
-    ['take the parcel from the Acorn Post box', 257, 450], // + parcel
-    ['select the beetle letter', 70, 679],
-    ['deliver it to Mrs Beetle', 1035, 450], // satchel: oil, pin, snowdrop, key, parcel, crank
-    ['select the snowdrop', 278, 679],
-    ['give Mrs Beetle the snowdrop', 1035, 450], // satchel: oil, pin, key, parcel, crank
-    ['take Hoot’s scarf from the washing line', 1165, 402], // + scarf
-    ['select the key', 278, 679],
+    ['select the beetle letter', 'sel', 'letterBeetle'],
+    ['deliver it to Mrs Beetle', 1035, 450], // + crank
+    ['select the snowdrop', 'sel', 'snowdrop'],
+    ['give Mrs Beetle the snowdrop', 1035, 450],
+    ['go along the hill road', 1225, 525],
+    ['take a pinch of salt', 360, 432],
+    ['select the salt', 'sel', 'salt'],
+    ['melt the frozen gate', 1120, 370],
+    ['select the stamp', 'sel', 'stamp'],
+    ['frank the hill-road postbox', 564, 410],
+    ['pick rowan berries', 780, 350],
+    ['select the berries', 'sel', 'berries'],
+    ['give the snow-mouse a face', 936, 413],
+    ['go up to Hazel’s Nut Store', 1140, 185],
+    ['select the glowcap', 'sel', 'glowcap'],
+    ['light Hazel’s lamp', 600, 165],
+    ['select Hazel’s letter', 'sel', 'letterHazel'],
+    ['deliver it to Hazel', 845, 405], // + walnut
+    ['back down to the hill road', 110, 490],
+    ['back to the Oak Door', 110, 555],
+    ['select the walnut', 'sel', 'walnut'],
+    ['give Mrs Beetle the walnut', 1035, 450],
+    ['take the key from the third step', 650, 490],
+    ['take the parcel from the Acorn Post box', 257, 450],
+    ['take Hoot’s scarf from the washing line', 1165, 402],
+    ['select the key', 'sel', 'key'],
     ['unlock the door', 645, 380],
     ['go into the hollow', 645, 176],
-    ['select the parcel', 382, 679],
-    ['deliver the parcel to the music box', 640, 360], // satchel: oil, pin, key, crank, scarf
+    ['select the parcel', 'sel', 'parcel'],
+    ['deliver the parcel to the music box', 640, 360],
+    ['select the candle', 'sel', 'candle'],
+    ['set the candle in the knot-hole', 1090, 220],
     ['climb up to the Oak Crown', 1170, 490],
-    ['select the scarf', 486, 679],
-    ['give Hoot her scarf', 830, 420], // satchel: oil, pin, key, crank
+    ['select the scarf', 'sel', 'scarf'],
+    ['give Hoot her scarf', 830, 420],
     ['back down to the hollow', 110, 490],
-    ['select the oil', 70, 679],
-    ['oil the music box', 640, 360], // satchel: pin, key, crank
-    ['select the pin', 70, 679],
-    ['mend the comb', 640, 360], // satchel: key, crank
-    ['select the crank', 174, 679],
+    ['select the oil', 'sel', 'oil'],
+    ['oil the music box', 640, 360],
+    ['select the pin', 'sel', 'pin'],
+    ['mend the comb', 640, 360],
+    ['select the crank', 'sel', 'crank'],
     ['wind the music box', 640, 360],
   ];
   let i = 0;
+  let peak = 0;
   const tick = () => {
     if (i >= steps.length) {
-      document.title = state.won ? `play ok | ${stateSummary(state)}` : `play FAIL: box never played | ${stateSummary(state)}`;
+      document.title = state.won ? `play ok | peak satchel ${peak}/${SATCHEL_SLOTS} | ${stateSummary(state)}` : `play FAIL: box never played | ${stateSummary(state)}`;
       return;
     }
     try {
-      clickAt(steps[i][1], steps[i][2]);
+      let [, x, y] = steps[i];
+      if (x === 'sel') {
+        const idx = state.inventory.indexOf(y);
+        if (idx < 0) throw new Error(`${y} not in satchel`);
+        const r = slotRect(idx);
+        x = r.x + r.w / 2; y = r.y + r.h / 2;
+      }
+      clickAt(x, y);
+      peak = Math.max(peak, state.inventory.length);
+      if (state.inventory.length > SATCHEL_SLOTS) throw new Error(`satchel over ${SATCHEL_SLOTS}`);
     } catch (err) {
       document.title = `play FAIL step ${i} (${steps[i][0]}): ${err} | ${stateSummary(state)}`;
       return;

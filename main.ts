@@ -4,24 +4,30 @@
 // burrow to close its door. Pip still has tonight's post to deliver, and the
 // wood pays in kind: the magpie trades a silver pin for her letter, Mrs Beetle
 // her old winding crank for hers, Newt the miller warm cider for his, and
-// the last parcel in the Acorn Post box goes to the Old Oak itself. Three
-// kindnesses — cider for Bramble, the first snowdrop for Mrs Beetle, and
-// Hoot the owl's lost scarf carried up to the Oak Crown — earn
-// the best of 4 endings, and two secrets (a honey cake for the lantern snail,
-// a chestnut from the mill stove for Bramble's cold paws) unlock the hidden
-// one; let the snow clock run out and the snow comes
-// first. And the wood remembers: Bramble the toad
+// the last parcel in the Acorn Post box goes to the Old Oak itself; Queen
+// Clover the bee across the Lily Pond pays in beeswax, Hazel the squirrel up
+// the hill road in walnuts, and a letter in a bottle wakes old memories for
+// Grandad Newt. Five kindnesses — cider for Bramble, the first snowdrop for
+// Mrs Beetle, Hoot the owl's lost scarf carried up to the Oak Crown, nettle
+// tea to wake Grandad Newt, and Queen Clover's lost mittens — earn
+// the best endings, and three secrets (a honey cake for the lantern snail,
+// a chestnut from the mill stove for Bramble's cold paws, a candle in the
+// Oak's knot-hole) unlock the hidden one; let the snow clock run out and the
+// snow comes first. And the wood remembers: Bramble the toad
 // recalls what Pip asked and which door Pip tried first.
 // The game is this directory's game/ folder: plain static files a desktop
 // browser loads offline (game/index.html and its ES modules, no library, no
 // network request). This program hands it in: it copies game/ and
 // screenshots/ from beside this file to /output and writes
 // /output/dossier.json, the summary the judge reads, with the vendored
-// make.fun library. Counts (from the data tables in game/src/): 7 scenes,
-// 61 hotspot rows, 18 puzzles, 14 items (3 letters, the Oak parcel, hazel oil, silver
-// pin, button key, old crank, cider cup, snowdrop, red scarf, honey cake,
-// roast chestnut, nettle tea), 7 characters who answer (Bramble, the magpie, Mrs Beetle,
-// Newt, Grandad Newt, Hoot, Sheldon the lantern snail), 49 item combinations, 4 endings,
+// make.fun library. Counts (from the data tables in game/src/): 12 scenes,
+// 94 hotspot rows, 30 puzzles, 26 items (5 letters, a bottle letter, the Oak
+// parcel, hazel oil, silver pin, button key, old crank, cider cup, snowdrop,
+// red scarf, honey cake, roast chestnut, nettle tea, tiny mittens, snow stamp,
+// road salt, rowan berries, hollow reed, glowcap, wax candle, honey pot,
+// walnut), 9 characters who answer (Bramble, the magpie, Mrs Beetle, Newt,
+// Grandad Newt, Hoot, Sheldon the lantern snail, Queen Clover the bee, Hazel
+// the squirrel), 74 item combinations, 7 endings,
 // and Mr Beetle's 3 lost buttons hidden in three places —
 // puzzles solved from the story, not by combining everything with everything.
 //

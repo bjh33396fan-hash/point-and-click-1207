@@ -1,10 +1,14 @@
 // ROLE: the things Pip carries — one row per item: name, icon drawing, blurb.
-// The satchel strip shows each item's icon and name. Pip starts with three
-// letters, and the Oak parcel waits in the Acorn Post box; delivering them
-// earns the pin, the crank and Newt's cider. Four
-// kindnesses (cider for Bramble, a snowdrop for Mrs Beetle, Hoot's scarf, nettle tea to wake Grandad Newt) unlock the best
-// ending; two secrets (a honey cake for Sheldon, a mill chestnut for Bramble)
-// unlock the hidden one. Everything else is earned from the story, not combined blindly.
+// 26 items. The satchel strip shows each item's icon and name. Pip starts
+// with five letters (magpie, Mrs Beetle, Newt, Queen Clover, Hazel), finds a
+// sixth in a bottle on the Lily Pond, and the Oak parcel waits in the Acorn
+// Post box; delivering them earns the pin, the crank, Newt's cider, a wax
+// candle and a walnut. Five
+// kindnesses (cider for Bramble, a snowdrop for Mrs Beetle, Hoot's scarf, nettle tea to wake Grandad Newt,
+// lost mittens for Queen Clover) unlock the best ending; three secrets (a
+// honey cake for Sheldon, a mill chestnut for Bramble, a candle in the Oak's
+// knot-hole) unlock the hidden one. Salt, a reed, a glowcap and a stamp open
+// the new ways. Everything is earned from the story, not combined blindly.
 import { inkLine, inkShape, mulberry32 } from './ink.js';
 import { PAL } from './config.js';
 
@@ -177,6 +181,132 @@ export const ITEMS = {
       ctx.restore();
     },
   },
+  letterBee: {
+    id: 'letterBee', name: 'To: Q. Clover', uses: 1,
+    blurb: 'A letter for Queen Clover at the Bee Tree, across the Lily Pond. It smells faintly of honey.',
+    draw(ctx, x, y, s, rnd) { drawLetter(ctx, x, y, s, rnd, '#c9902a'); },
+  },
+  letterHazel: {
+    id: 'letterHazel', name: 'To: Hazel', uses: 1,
+    blurb: 'A letter for Hazel the squirrel, up the hill road. From her brother Filbert, by the paw-writing.',
+    draw(ctx, x, y, s, rnd) { drawLetter(ctx, x, y, s, rnd, '#7a2e22'); },
+  },
+  bottle: {
+    id: 'bottle', name: 'Bottle letter', uses: 1,
+    blurb: 'A letter in a bottle, for “Captain Newt, the Mill Loft” — Grandad Newt, the old sailor.',
+    draw(ctx, x, y, s, rnd) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(-0.5);
+      inkShape(ctx, [[-16, -7], [8, -8], [16, -3], [16, 3], [8, 8], [-16, 7]], rnd, 'rgba(150,200,170,0.9)', PAL.ink, 0.3, 1.8);
+      inkShape(ctx, [[16, -3], [22, -3], [22, 3], [16, 3]], rnd, '#a8743f', PAL.ink, 0.1, 1.4);
+      inkShape(ctx, [[-11, -4], [5, -4], [5, 4], [-11, 4]], rnd, '#f3e6c6', PAL.ink, 0.1, 1);
+      ctx.restore();
+    },
+  },
+  mittens: {
+    id: 'mittens', name: 'Tiny mittens', uses: 1,
+    blurb: 'From lost property, labelled “Q. CLOVER, THE BEE TREE”. Knitted for six little feet.',
+    draw(ctx, x, y, s, rnd) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      for (const mx of [-7, 8]) {
+        inkShape(ctx, [[mx - 7, 14], [mx - 9, -4], [mx, -12], [mx + 8, -4], [mx + 7, 14]], rnd, '#d9822b', PAL.ink, 0.3, 1.6);
+        ctx.strokeStyle = '#fff3d6'; ctx.lineWidth = 1.5; inkLine(ctx, [[mx - 6, 8], [mx + 6, 8]], rnd, 0);
+      }
+      ctx.restore();
+    },
+  },
+  stamp: {
+    id: 'stamp', name: 'Snow stamp', uses: 1,
+    blurb: 'The post office’s snowflake stamp. Franked post may travel on the first-snow night.',
+    draw(ctx, x, y, s, rnd) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      inkShape(ctx, [[-10, 14], [10, 14], [7, -2], [-7, -2]], rnd, '#8c4a2f', PAL.ink, 0.3, 1.8);
+      ctx.fillStyle = '#c8463a'; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(0, -10, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#fff3d6'; ctx.lineWidth = 1.4;
+      for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; inkLine(ctx, [[-Math.cos(a) * 5, -10 - Math.sin(a) * 5], [Math.cos(a) * 5, -10 + Math.sin(a) * 5]], rnd, 0); }
+      ctx.restore();
+    },
+  },
+  salt: {
+    id: 'salt', name: 'Road salt', uses: 1,
+    blurb: 'A pinch of road salt in a twist of paper. Salt eats ice.',
+    draw(ctx, x, y, s, rnd) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      inkShape(ctx, [[-12, 12], [12, 12], [8, -6], [0, -14], [-8, -6]], rnd, '#f3e6c6', PAL.ink, 0.4, 1.8);
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 0.8;
+      for (const [dx, dy] of [[-4, 4], [2, 6], [5, 0], [-2, -2]]) { ctx.fillRect(dx, dy, 3, 3); ctx.strokeRect(dx, dy, 3, 3); }
+      ctx.restore();
+    },
+  },
+  berries: {
+    id: 'berries', name: 'Rowan berries', uses: 1,
+    blurb: 'A sprig of rowan berries, red and round as buttons.',
+    draw(ctx, x, y, s, rnd) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      ctx.strokeStyle = '#3f5a2a'; ctx.lineWidth = 2; inkLine(ctx, [[-12, -12], [0, -2], [10, 10]], rnd, 0.2);
+      ctx.fillStyle = '#c8302a'; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.4;
+      for (const [dx, dy] of [[-6, 2], [2, 4], [-1, -6], [8, -2], [5, 10], [-8, 10]]) { ctx.beginPath(); ctx.arc(dx, dy, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      ctx.restore();
+    },
+  },
+  reed: {
+    id: 'reed', name: 'Hollow reed', uses: 1,
+    blurb: 'A long hollow reed. Good for poling things across water.',
+    draw(ctx, x, y, s, rnd) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      ctx.strokeStyle = '#6f8a3a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      inkLine(ctx, [[-18, 14], [16, -14]], rnd, 0.3);
+      ctx.fillStyle = '#7a4a2e'; ctx.beginPath(); ctx.ellipse(14, -12, 4, 8, 0.9, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    },
+  },
+  glowcap: {
+    id: 'glowcap', name: 'Glowcap', uses: 1,
+    blurb: 'A blue-green glowcap from the pond bank. It will glow all night in any lamp.',
+    draw(ctx, x, y, s, rnd) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      ctx.fillStyle = 'rgba(155,231,216,0.45)'; ctx.beginPath(); ctx.arc(0, -4, 17, 0, Math.PI * 2); ctx.fill();
+      inkShape(ctx, [[-4, 14], [4, 14], [3, -2], [-3, -2]], rnd, PAL.stem, PAL.ink, 0.2, 1.6);
+      ctx.fillStyle = '#b8f3e6'; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(0, -2, 13, 10, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    },
+  },
+  candle: {
+    id: 'candle', name: 'Wax candle', uses: 1,
+    blurb: 'Queen Clover’s beeswax candle: “Set it where the whole wood can see the Oak is awake.”',
+    draw(ctx, x, y, s, rnd) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      inkShape(ctx, [[-6, 14], [6, 14], [5, -6], [-5, -6]], rnd, '#f3dc8a', PAL.ink, 0.2, 1.6);
+      ctx.fillStyle = '#ffb63d'; ctx.beginPath(); ctx.moveTo(0, -20); ctx.quadraticCurveTo(7, -10, 0, -7); ctx.quadraticCurveTo(-7, -10, 0, -20); ctx.fill();
+      ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.restore();
+    },
+  },
+  honeypot: {
+    id: 'honeypot', name: 'Honey pot', uses: 1,
+    blurb: 'A pot of Bee Tree honey from Queen Clover: “For the feast after the song.”',
+    draw(ctx, x, y, s, rnd) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      inkShape(ctx, [[-12, 14], [12, 14], [14, -4], [-14, -4]], rnd, '#e3a52a', PAL.ink, 0.4, 1.8);
+      inkShape(ctx, [[-15, -4], [15, -4], [13, -12], [-13, -12]], rnd, '#f3e6c6', PAL.ink, 0.3, 1.6);
+      ctx.fillStyle = '#e3a52a'; ctx.beginPath(); ctx.roundRect(4, -6, 4, 10, 2); ctx.fill();
+      ctx.restore();
+    },
+  },
+  walnut: {
+    id: 'walnut', name: 'Walnut', uses: 1,
+    blurb: 'Hazel’s finest walnut: “For Mr Beetle’s winter larder — he always asks.”',
+    draw(ctx, x, y, s, rnd) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      ctx.fillStyle = '#a8743f'; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(0, 0, 14, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#6a4b35'; ctx.lineWidth = 1.4;
+      inkLine(ctx, [[0, -12], [0, 12]], rnd, 0.8);
+      inkLine(ctx, [[-8, -6], [-5, 6]], rnd, 0.6); inkLine(ctx, [[8, -6], [5, 6]], rnd, 0.6);
+      ctx.restore();
+    },
+  },
   parcel: {
     id: 'parcel', name: 'Oak parcel', uses: 1,
     blurb: 'The last parcel in the Acorn Post box: “For the Old Oak — open at first snow.” It ticks faintly.',
@@ -206,12 +336,13 @@ function drawLetter(ctx, x, y, s, rnd, inkColour) {
   ctx.restore();
 }
 
-export const ITEM_ORDER = ['letterMagpie', 'letterBeetle', 'letterNewt', 'oil', 'pin', 'key', 'crank', 'cup', 'snowdrop', 'parcel', 'scarf', 'cake', 'chestnut', 'tea'];
-export const SATCHEL_SLOTS = 7; // empty slots drawn so the satchel reads as a bag with room
+export const ITEM_ORDER = ['letterMagpie', 'letterBeetle', 'letterNewt', 'letterBee', 'letterHazel', 'bottle', 'oil', 'pin', 'key', 'crank', 'cup', 'snowdrop', 'parcel', 'scarf', 'cake', 'chestnut', 'tea',
+  'mittens', 'stamp', 'salt', 'berries', 'reed', 'glowcap', 'candle', 'honeypot', 'walnut'];
+export const SATCHEL_SLOTS = 9; // empty slots drawn so the satchel reads as a bag with room
 
 // Satchel slot geometry, shared by ui.js and input.js: icon on top, name below.
 export function slotRect(i) {
-  return { x: 22 + i * 104, y: 648, w: 96, h: 62 };
+  return { x: 22 + i * 82, y: 648, w: 76, h: 62 };
 }
 
 export function drawItemIcon(ctx, id, x, y, s = 1) {

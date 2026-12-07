@@ -1,4 +1,6 @@
-// ROLE: painting the places — one painter per scene, all hand-drawn from the
+// ROLE: painting the places — one painter per scene (12: market, post office,
+// willow, lily pond, Bee Tree, mill, loft, oak door, hill road, nut store,
+// hollow, crown), all hand-drawn from the
 // scene's data row (sky, ground line) with the shared ink kit. Everything is
 // seeded, so the same state always paints the same picture.
 import { inkLine, inkShape, mulberry32, wash, glow, paperGrain } from './ink.js';
@@ -274,6 +276,11 @@ function paintMarket(ctx, scene, state, rnd) {
   // A loaf in the bakery window, steam over the tea room door.
   ctx.fillStyle = '#c98a3e'; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.ellipse(560, 404, 14, 7, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
+  // Queen Clover's honey pot in the bakery window once Mrs Crumb has it for the feast.
+  if (state.flags.feastHoney) {
+    inkShape(ctx, [[578, 406], [598, 406], [600, 386], [576, 386]], rnd, '#e3a52a', PAL.ink, 0.3, 1.6);
+    inkShape(ctx, [[574, 386], [602, 386], [600, 380], [576, 380]], rnd, '#f3e6c6', PAL.ink, 0.2, 1.4);
+  }
   ctx.strokeStyle = 'rgba(255,248,230,0.7)'; ctx.lineWidth = 2.5;
   for (const sx of [742, 760, 778]) inkLine(ctx, [[sx, 300], [sx - 5, 288], [sx + 3, 276], [sx - 2, 264]], rnd, 0.6);
   // A snail with a glowing lantern shell, sliding along the tea room cap.
@@ -568,6 +575,15 @@ function paintHollow(ctx, scene, state, rnd) {
   for (let i = 0; i < (state.flags.boxPlaying ? 40 : 10); i++) {
     const a = rnd() * Math.PI * 2, r = rnd() * 76;
     ctx.beginPath(); ctx.arc(1090 + Math.cos(a) * r, 220 + Math.sin(a) * r * 0.85, 2.5, 0, Math.PI * 2); ctx.fill();
+  }
+  // Queen Clover's beeswax candle in the knot-hole (the third secret): the
+  // whole wood can see the Old Oak is awake.
+  if (state.flags.candleLit) {
+    glow(ctx, 1090, 268, 90, PAL.glowWarm, 0.7);
+    inkShape(ctx, [[1080, 300], [1100, 300], [1098, 262], [1082, 262]], rnd, '#f3dc8a', PAL.ink, 0.3, 2);
+    ctx.fillStyle = '#ffb63d';
+    ctx.beginPath(); ctx.moveTo(1090, 236); ctx.quadraticCurveTo(1100, 252, 1090, 260); ctx.quadraticCurveTo(1080, 252, 1090, 236); ctx.fill();
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.5; ctx.stroke();
   }
   // The music box itself.
   const bx = 640, by = 340;
@@ -1039,6 +1055,11 @@ export function paintScene(ctx, scene, state) {
   if (scene.id === 'crown') paintCrown(ctx, scene, state, rnd);
   if (scene.id === 'mill') paintMill(ctx, scene, state, rnd);
   if (scene.id === 'loft') paintLoft(ctx, scene, state, rnd);
+  if (scene.id === 'postoffice') paintPostOffice(ctx, scene, state, rnd);
+  if (scene.id === 'pond') paintPond(ctx, scene, state, rnd);
+  if (scene.id === 'beetree') paintBeeTree(ctx, scene, state, rnd);
+  if (scene.id === 'hillroad') paintHillRoad(ctx, scene, state, rnd);
+  if (scene.id === 'nutstore') paintNutStore(ctx, scene, state, rnd);
   lostButtons(ctx, scene, state);
   paperGrain(ctx, W, SCENE_H, mulberry32(99));
 }
@@ -1055,4 +1076,754 @@ function lostButtons(ctx, scene, state) {
   ctx.beginPath(); ctx.ellipse(x, y, 9, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.fillStyle = PAL.ink;
   for (const [dx, dy] of [[-2.5, -1.5], [2.5, -1.5], [-2.5, 2], [2.5, 2]]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, 1.1, 0, Math.PI * 2); ctx.fill(); }
+}
+
+// Wooden planks for an interior: a back wall of boards and a floor.
+function planksRoom(ctx, scene, rnd, wall, floor) {
+  ctx.fillStyle = wall;
+  ctx.fillRect(0, 0, W, SCENE_H);
+  ctx.strokeStyle = 'rgba(43,33,34,0.35)'; ctx.lineWidth = 2.5;
+  for (let x = 0; x < W; x += 74) inkLine(ctx, [[x + rnd() * 6, 0], [x + rnd() * 6, scene.groundY]], rnd, 1.2);
+  ctx.fillStyle = 'rgba(43,33,34,0.4)';
+  for (let i = 0; i < 18; i++) { ctx.beginPath(); ctx.ellipse(rnd() * W, rnd() * scene.groundY, 6, 3, 0, 0, Math.PI * 2); ctx.fill(); }
+  wash(ctx, 0, 0, W, scene.groundY, '#3a2418', rnd, 12, 0.25);
+  ctx.fillStyle = floor;
+  ctx.fillRect(0, scene.groundY, W, SCENE_H - scene.groundY);
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5;
+  inkLine(ctx, [[0, scene.groundY], [W, scene.groundY]], rnd, 1);
+  ctx.lineWidth = 1.6;
+  for (let y = scene.groundY + 30; y < SCENE_H; y += 34) inkLine(ctx, [[0, y], [W, y + rnd() * 4]], rnd, 1);
+}
+
+// The Acorn Post Office: Pip's own office inside a hollow stump — the
+// pigeonholes, the big map of the wood, the stamp desk, lost property, and a
+// kettle on the stove.
+function paintPostOffice(ctx, scene, state, rnd) {
+  planksRoom(ctx, scene, rnd, '#9a6a44', '#6a4b35');
+  // Round door back out to the market, left.
+  ctx.fillStyle = '#5a3e2a';
+  ctx.beginPath(); ctx.ellipse(110, 420, 70, 90, 0, Math.PI, 0); ctx.lineTo(180, 500); ctx.lineTo(40, 500); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 3; ctx.stroke();
+  ctx.fillStyle = '#2e2b52';
+  ctx.beginPath(); ctx.arc(110, 380, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = PAL.snow;
+  for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(98 + rnd() * 24, 368 + rnd() * 24, 1.8, 0, Math.PI * 2); ctx.fill(); }
+  // The calendar: tonight circled in red.
+  inkShape(ctx, [[150, 120], [280, 120], [280, 280], [150, 280]], rnd, '#f4ead4', PAL.ink, 0.8, 2.5);
+  ctx.fillStyle = PAL.accent; ctx.fillRect(150, 120, 130, 30);
+  ctx.fillStyle = '#fff3d6'; ctx.font = 'bold 14px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('DECEMBER', 215, 136);
+  ctx.fillStyle = PAL.ink; ctx.font = '11px Georgia, serif';
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) ctx.fillText(String(r * 5 + c + 1), 166 + c * 24, 170 + r * 26);
+  ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.ellipse(238, 222, 14, 11, 0, 0, Math.PI * 2); ctx.stroke();
+  // Pigeonholes: six by four, a few still holding a stray card.
+  inkShape(ctx, [[380, 110], [760, 110], [760, 330], [380, 330]], rnd, '#6a4b35', PAL.ink, 1, 3);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
+    const x = 388 + c * 62, y = 118 + r * 52;
+    inkShape(ctx, [[x, y], [x + 54, y], [x + 54, y + 44], [x, y + 44]], rnd, '#3a2a22', PAL.ink, 0.4, 1.6);
+    if (rnd() < 0.3) inkShape(ctx, [[x + 8, y + 22], [x + 44, y + 18], [x + 46, y + 40], [x + 10, y + 42]], rnd, '#f3e6c6', PAL.ink, 0.4, 1.2);
+  }
+  ctx.fillStyle = '#e3b341'; ctx.font = 'bold 12px Georgia, serif';
+  ['MARKET', 'WILLOW', 'MILL', 'OAK', 'HILL', 'POND'].forEach((t, i) => ctx.fillText(t, 415 + i * 62, 104));
+  // The big map of the wood: every place Pip's round goes, linked by paths.
+  inkShape(ctx, [[820, 90], [1120, 86], [1124, 300], [818, 304]], rnd, '#efe0b8', PAL.ink, 1, 3);
+  wash(ctx, 826, 96, 290, 200, '#c9a86a', rnd, 8, 0.25);
+  const places = [
+    ['POST', 860, 250], ['MARKET', 900, 210], ['WILLOW', 860, 160], ['MILL', 900, 120], ['LOFT', 960, 110],
+    ['POND', 830, 120], ['BEES', 840, 200], ['OAK', 1000, 220], ['HOLLOW', 1040, 180], ['CROWN', 1060, 120],
+    ['HILL', 1060, 260], ['NUTS', 1095, 220],
+  ];
+  ctx.strokeStyle = 'rgba(122,46,34,0.8)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+  for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [5, 6], [1, 7], [7, 8], [8, 9], [7, 10], [10, 11]]) {
+    ctx.beginPath(); ctx.moveTo(places[a][1], places[a][2]); ctx.lineTo(places[b][1], places[b][2]); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.font = 'bold 10px Georgia, serif';
+  for (const [t, x, y] of places) {
+    ctx.fillStyle = PAL.accent; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PAL.ink; ctx.fillText(t, x, y - 11);
+  }
+  // A tiny oak drawn where the Old Oak stands.
+  ctx.fillStyle = PAL.mossDark; ctx.beginPath(); ctx.arc(1000, 236, 9, 0, Math.PI * 2); ctx.fill();
+  // The counter: the stamp desk with a scale, an ink pad and the snowflake stamp.
+  inkShape(ctx, [[340, 400], [920, 400], [920, 500], [340, 500]], rnd, '#7a4a2e', PAL.ink, 1.2, 3);
+  inkShape(ctx, [[330, 388], [930, 388], [930, 402], [330, 402]], rnd, '#a8743f', PAL.ink, 0.6, 2.5);
+  ctx.strokeStyle = 'rgba(43,33,34,0.4)'; ctx.lineWidth = 2;
+  for (const x of [480, 640, 800]) inkLine(ctx, [[x, 410], [x, 492]], rnd, 0.6);
+  // Scale.
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5;
+  inkLine(ctx, [[450, 388], [450, 340]], rnd, 0.2);
+  inkLine(ctx, [[414, 340], [486, 340]], rnd, 0.2);
+  for (const sx of [414, 486]) {
+    ctx.fillStyle = '#c9a24a';
+    ctx.beginPath(); ctx.ellipse(sx, 356, 18, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    inkLine(ctx, [[sx, 340], [sx - 12, 354]], rnd, 0.1);
+    inkLine(ctx, [[sx, 340], [sx + 12, 354]], rnd, 0.1);
+  }
+  inkShape(ctx, [[474, 352], [498, 352], [498, 340], [474, 340]], rnd, '#c99a5a', PAL.ink, 0.3, 1.5);
+  // Ink pad and stamp (the stamp goes once Pip takes it).
+  inkShape(ctx, [[580, 386], [640, 386], [640, 374], [580, 374]], rnd, '#3a3a5a', PAL.ink, 0.3, 2);
+  if (!state.flags.hasStamp) {
+    inkShape(ctx, [[656, 386], [688, 386], [684, 370], [660, 370]], rnd, '#8c4a2f', PAL.ink, 0.3, 2);
+    ctx.fillStyle = '#c8463a'; ctx.beginPath(); ctx.arc(672, 358, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#fff3d6'; ctx.lineWidth = 1.5;
+    for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; inkLine(ctx, [[672 - Math.cos(a) * 6, 358 - Math.sin(a) * 6], [672 + Math.cos(a) * 6, 358 + Math.sin(a) * 6]], rnd, 0); }
+  }
+  // Letters in a tray on the counter, and a post bell.
+  inkShape(ctx, [[740, 388], [840, 388], [836, 372], [744, 372]], rnd, '#5a3e2a', PAL.ink, 0.3, 2);
+  for (let i = 0; i < 4; i++) inkShape(ctx, [[750 + i * 20, 374], [776 + i * 20, 370], [778 + i * 20, 358], [752 + i * 20, 362]], rnd, '#f3e6c6', PAL.ink, 0.3, 1.2);
+  // Lost property: an open crate with a pair of mittens peeking out.
+  inkShape(ctx, [[960, 410], [1120, 410], [1112, 500], [968, 500]], rnd, '#a8743f', PAL.ink, 1, 3);
+  ctx.strokeStyle = 'rgba(43,33,34,0.5)'; ctx.lineWidth = 2;
+  inkLine(ctx, [[964, 440], [1116, 440]], rnd, 0.4); inkLine(ctx, [[966, 470], [1114, 470]], rnd, 0.4);
+  ctx.fillStyle = PAL.ink; ctx.font = 'bold 12px Georgia, serif';
+  ctx.fillText('LOST PROPERTY', 1040, 456);
+  inkShape(ctx, [[1000, 412], [1010, 380], [1030, 384], [1026, 412]], rnd, '#6f8a3a', PAL.ink, 0.3, 1.5); // a cap
+  if (!state.flags.hasMittens) {
+    for (const mx of [1060, 1086]) {
+      inkShape(ctx, [[mx - 10, 412], [mx - 12, 388], [mx, 380], [mx + 10, 388], [mx + 10, 412]], rnd, '#d9822b', PAL.ink, 0.3, 1.8);
+      ctx.strokeStyle = '#fff3d6'; ctx.lineWidth = 1.5; inkLine(ctx, [[mx - 8, 404], [mx + 8, 404]], rnd, 0);
+    }
+  }
+  // The stove and kettle at the right, steam curling.
+  inkShape(ctx, [[1160, 380], [1250, 380], [1250, 500], [1160, 500]], rnd, '#4a3a3a', PAL.ink, 1, 3);
+  glow(ctx, 1205, 460, 40, '#ff9a3c', 0.6);
+  ctx.fillStyle = '#ffb04a'; ctx.beginPath(); ctx.arc(1205, 460, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#7d8a96'; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.ellipse(1205, 360, 34, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  inkLine(ctx, [[1238, 356], [1262, 340]], rnd, 0.3);
+  ctx.strokeStyle = 'rgba(255,248,230,0.75)'; ctx.lineWidth = 2.5;
+  for (const sx of [1258, 1266]) inkLine(ctx, [[sx, 334], [sx - 6, 318], [sx + 3, 302], [sx - 3, 286]], rnd, 0.6);
+  // Hanging glowcap lamp and its light.
+  inkLine(ctx, [[640, 0], [640, 44]], rnd, 0.4);
+  glow(ctx, 640, 60, 130, '#9be7d8', 0.35);
+  ctx.fillStyle = '#b8f3e6'; ctx.beginPath(); ctx.ellipse(640, 58, 26, 17, 0, Math.PI, 0); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; ctx.stroke();
+  // A rag rug and post sacks on the floor.
+  ctx.fillStyle = '#2f5a6c'; ctx.beginPath(); ctx.ellipse(640, 570, 260, 34, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.strokeStyle = '#e3b341'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(640, 570, 220, 24, 0, 0, Math.PI * 2); ctx.stroke();
+  for (const [sx, sy] of [[260, 520], [1150, 530]]) {
+    inkShape(ctx, [[sx - 40, sy + 40], [sx + 40, sy + 40], [sx + 30, sy - 20], [sx - 30, sy - 20]], rnd, '#c9a86a', PAL.ink, 1, 2.5);
+    ctx.fillStyle = PAL.accent; ctx.font = 'bold 11px Georgia, serif'; ctx.fillText('A·P', sx, sy + 12);
+  }
+  postOfficeDetail(ctx, scene, state, rnd);
+}
+
+// The Post Office's lived-in clutter: a cuckoo clock over the counter, a
+// stack of string-tied parcels and a stool on the floor, stray letters, a
+// broom, a pinned row of picture postcards and a little window on the snow.
+function postOfficeDetail(ctx, scene, state, rnd) {
+  // A cuckoo clock between the calendar and the pigeonholes.
+  inkShape(ctx, [[300, 170], [360, 170], [360, 250], [300, 250]], rnd, '#7a4a2e', PAL.ink, 0.6, 2.5);
+  inkShape(ctx, [[292, 172], [330, 140], [368, 172]], rnd, '#5a3e2a', PAL.ink, 0.4, 2.5);
+  ctx.fillStyle = '#f4ead4'; ctx.beginPath(); ctx.arc(330, 204, 20, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.stroke();
+  // Hands nearly at midnight.
+  inkLine(ctx, [[330, 204], [328, 188]], rnd, 0.1); inkLine(ctx, [[330, 204], [322, 190]], rnd, 0.1);
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.5;
+  for (const px of [318, 342]) { inkLine(ctx, [[px, 250], [px, 296]], rnd, 0.2); ctx.fillStyle = '#c9a24a'; ctx.beginPath(); ctx.ellipse(px, 302, 5, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  // A row of postcards pinned along the beam under the map.
+  for (let i = 0; i < 5; i++) {
+    const x = 830 + i * 58, y = 318 + (i % 2) * 6, tilt = (rnd() - 0.5) * 0.2;
+    ctx.save(); ctx.translate(x + 22, y + 15); ctx.rotate(tilt);
+    inkShape(ctx, [[-22, -15], [22, -15], [22, 15], [-22, 15]], rnd, ['#f3e6c6', '#cfe1ea', '#f2d0c0', '#e1ecc8', '#f3e6c6'][i], PAL.ink, 0.3, 1.4);
+    ctx.fillStyle = ['#7a9a4e', '#2f5a6c', '#c8463a', '#e3a52a', '#6a4f7c'][i];
+    ctx.beginPath(); ctx.arc(-8, 2, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PAL.accent; ctx.beginPath(); ctx.arc(0, -15, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  // A stack of parcels tied with string, on the floor right of the rug.
+  for (const [x, y, w, h, c] of [[920, 588, 90, 40, '#c9a86a'], [930, 552, 70, 36, '#b8925a'], [946, 524, 44, 28, '#d9b47a']]) {
+    inkShape(ctx, [[x, y + h], [x + w, y + h], [x + w, y], [x, y]], rnd, c, PAL.ink, 0.5, 2.2);
+    ctx.strokeStyle = PAL.accent; ctx.lineWidth = 2;
+    inkLine(ctx, [[x + w / 2, y], [x + w / 2, y + h]], rnd, 0.1); inkLine(ctx, [[x, y + h / 2], [x + w, y + h / 2]], rnd, 0.1);
+  }
+  // A three-legged stool with a mug on it.
+  inkShape(ctx, [[1030, 560], [1110, 560], [1104, 548], [1036, 548]], rnd, '#a8743f', PAL.ink, 0.4, 2.2);
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 3;
+  for (const [a, b] of [[1042, 1032], [1070, 1070], [1098, 1108]]) inkLine(ctx, [[a, 560], [b, 610]], rnd, 0.3);
+  inkShape(ctx, [[1058, 548], [1080, 548], [1078, 526], [1060, 526]], rnd, '#2f5a6c', PAL.ink, 0.2, 1.8);
+  ctx.strokeStyle = 'rgba(255,248,230,0.7)'; ctx.lineWidth = 2;
+  inkLine(ctx, [[1068, 522], [1064, 508], [1070, 496]], rnd, 0.4);
+  // Stray letters dropped on the floor, and a broom by the door.
+  for (const [x, y, a] of [[420, 612], [560, 620], [820, 608], [700, 624], [190, 612]].map(([x, y]) => [x, y, (rnd() - 0.5) * 0.8])) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+    inkShape(ctx, [[-16, -10], [16, -10], [16, 10], [-16, 10]], rnd, '#f3e6c6', PAL.ink, 0.3, 1.4);
+    ctx.strokeStyle = 'rgba(43,33,34,0.6)'; ctx.lineWidth = 1;
+    inkLine(ctx, [[-16, -10], [0, 2], [16, -10]], rnd, 0.1);
+    ctx.fillStyle = PAL.accent; ctx.fillRect(8, -8, 6, 6);
+    ctx.restore();
+  }
+  ctx.strokeStyle = PAL.bark; ctx.lineWidth = 5;
+  inkLine(ctx, [[196, 330], [222, 486]], rnd, 0.3);
+  inkShape(ctx, [[206, 486], [240, 486], [252, 516], [196, 516]], rnd, '#d9b46a', PAL.ink, 0.4, 2);
+  // A little round window onto the snowy market, above the stove.
+  glow(ctx, 1205, 230, 50, '#c9d6f0', 0.35);
+  ctx.fillStyle = '#2e2b52'; ctx.beginPath(); ctx.arc(1205, 230, 34, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = PAL.snow;
+  for (let i = 0; i < 10; i++) { ctx.beginPath(); ctx.arc(1180 + rnd() * 50, 204 + rnd() * 52, 1.8, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#f2c84b'; ctx.beginPath(); ctx.arc(1190, 244, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#5a3e2a'; ctx.lineWidth = 3;
+  inkLine(ctx, [[1171, 230], [1239, 230]], rnd, 0.1); inkLine(ctx, [[1205, 196], [1205, 264]], rnd, 0.1);
+}
+
+// The Lily Pond: below the willow, a round pond with drifting lily pads, a
+// reed bed, a little jetty and glowcaps on the near bank; the Bee Tree stands
+// across the water.
+function paintPond(ctx, scene, state, rnd) {
+  sky(ctx, scene, rnd);
+  farTrunks(ctx, scene, rnd);
+  // The Bee Tree on the far bank: a huge trunk with a golden hive window.
+  inkShape(ctx, [[560, 0], [720, 0], [740, 250], [540, 250]], rnd, '#5a4030', PAL.ink, 2, 2.5);
+  glow(ctx, 640, 150, 50, PAL.glowWarm, 0.6);
+  ctx.fillStyle = '#f2c84b'; ctx.beginPath(); ctx.ellipse(640, 150, 22, 28, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.stroke();
+  // Far bank.
+  ctx.fillStyle = PAL.mossDark;
+  ctx.beginPath(); ctx.moveTo(0, 250);
+  for (let x = 0; x <= W; x += 64) ctx.lineTo(x, 244 + rnd() * 14);
+  ctx.lineTo(W, 300); ctx.lineTo(0, 300); ctx.closePath(); ctx.fill();
+  // The pond water, with reflections and ice creeping in from the edges.
+  const g = ctx.createLinearGradient(0, 280, 0, 520);
+  g.addColorStop(0, '#4a5f86'); g.addColorStop(1, '#2f4a66');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(0, 290); ctx.quadraticCurveTo(640, 260, W, 290); ctx.lineTo(W, 520); ctx.quadraticCurveTo(640, 540, 0, 520); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.strokeStyle = 'rgba(220,235,250,0.35)'; ctx.lineWidth = 2;
+  for (let i = 0; i < 14; i++) { const y = 310 + rnd() * 190, x = rnd() * W; inkLine(ctx, [[x, y], [x + 60 + rnd() * 60, y]], rnd, 0.6); }
+  ctx.fillStyle = 'rgba(247,246,240,0.7)';
+  ctx.beginPath(); ctx.ellipse(330, 350, 100, 22, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(1180, 320, 110, 18, 0, 0, Math.PI * 2); ctx.fill();
+  // The moon's reflection.
+  ctx.fillStyle = 'rgba(251,240,207,0.45)';
+  ctx.beginPath(); ctx.ellipse(scene.sky.moonX, 420, 30, 8, 0, 0, Math.PI * 2); ctx.fill();
+  // Lily pads: scattered until Pip poles them into a line with the reed.
+  const pads = state.flags.padBridge
+    ? [[420, 470], [500, 430], [570, 395], [640, 360], [700, 325], [650, 295]]
+    : [[430, 450], [540, 370], [620, 430], [760, 390], [860, 420], [700, 330]];
+  for (const [px, py] of pads) {
+    ctx.fillStyle = '#5f8a3c';
+    ctx.beginPath(); ctx.ellipse(px, py, 44, 16, 0, 0.2, Math.PI * 2 - 0.2); ctx.lineTo(px, py); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = '#3f5a2a'; ctx.lineWidth = 1.2; inkLine(ctx, [[px, py], [px - 30, py + 4]], rnd, 0.3);
+  }
+  // One lily flower, pink, on the biggest pad.
+  for (let k = 0; k < 6; k++) {
+    const a = k * Math.PI / 3;
+    inkShape(ctx, [[pads[1][0], pads[1][1] - 6], [pads[1][0] + Math.cos(a) * 14, pads[1][1] - 6 + Math.sin(a) * 6 - 8], [pads[1][0] + Math.cos(a + 0.4) * 10, pads[1][1] - 4]], rnd, '#f2b6c8', PAL.ink, 0.2, 1.2);
+  }
+  // The reed bed at the left, tall and brown-tipped.
+  ctx.strokeStyle = '#6f8a3a'; ctx.lineWidth = 4;
+  for (let i = 0; i < 22; i++) {
+    const x = 70 + rnd() * 150, top = 300 + rnd() * 60;
+    inkLine(ctx, [[x, 500], [x + (rnd() - 0.5) * 20, top]], rnd, 1);
+    if (rnd() < 0.5) {
+      ctx.fillStyle = '#7a4a2e'; ctx.beginPath(); ctx.ellipse(x, top + 14, 5, 14, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // The jetty at the right: three plank legs and a lantern post.
+  inkShape(ctx, [[960, 420], [1200, 410], [1200, 440], [960, 448]], rnd, PAL.barkLight, PAL.ink, 1, 2.5);
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 3;
+  for (const lx of [990, 1080, 1170]) inkLine(ctx, [[lx, 440], [lx, 500]], rnd, 0.4);
+  ctx.strokeStyle = 'rgba(43,33,34,0.4)'; ctx.lineWidth = 1.5;
+  for (const lx of [1020, 1060, 1110, 1150]) inkLine(ctx, [[lx, 414], [lx - 2, 444]], rnd, 0.2);
+  // A dragonfly carrying a glow-bead, hovering over the water.
+  glow(ctx, 770, 270, 28, '#9be7d8', 0.6);
+  ctx.fillStyle = 'rgba(200,235,250,0.7)'; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.2;
+  for (const [dx, dy] of [[-14, -6], [14, -6], [-12, 4], [12, 4]]) { ctx.beginPath(); ctx.ellipse(770 + dx, 268 + dy, 13, 4, dx > 0 ? 0.3 : -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  ctx.strokeStyle = '#2f5a6c'; ctx.lineWidth = 3; inkLine(ctx, [[770, 262], [770, 290]], rnd, 0.1);
+  // The near bank: frosty moss where Pip walks.
+  ctx.fillStyle = PAL.moss;
+  ctx.beginPath(); ctx.moveTo(0, 505);
+  for (let x = 0; x <= W; x += 64) ctx.lineTo(x, 505 + (rnd() - 0.5) * 14);
+  ctx.lineTo(W, SCENE_H); ctx.lineTo(0, SCENE_H); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; ctx.stroke();
+  wash(ctx, 0, 505, W, SCENE_H - 505, PAL.mossDark, rnd, 10, 0.35);
+  ctx.fillStyle = 'rgba(247,246,240,0.6)';
+  for (let i = 0; i < 40; i++) { ctx.beginPath(); ctx.arc(rnd() * W, 512 + rnd() * 110, 2 + rnd() * 2, 0, Math.PI * 2); ctx.fill(); }
+  // Glowcaps on the bank (one taken once Pip has it).
+  glowcaps(ctx, 335, 505, rnd);
+  // A bottle bobbing at the edge, a letter rolled inside.
+  if (!state.flags.hasBottle) {
+    ctx.save(); ctx.translate(900, 478); ctx.rotate(-0.4);
+    inkShape(ctx, [[-30, -10], [18, -12], [30, -5], [30, 5], [18, 12], [-30, 10]], rnd, 'rgba(150,200,170,0.8)', PAL.ink, 0.3, 2);
+    inkShape(ctx, [[30, -4], [40, -4], [40, 4], [30, 4]], rnd, '#a8743f', PAL.ink, 0.2, 1.5);
+    inkShape(ctx, [[-20, -6], [10, -6], [10, 6], [-20, 6]], rnd, '#f3e6c6', PAL.ink, 0.2, 1);
+    ctx.restore();
+  }
+  pondDetail(ctx, scene, state, rnd);
+  fireflies(ctx, rnd, 10, { x: 100, y: 120, w: 1080, h: 200 });
+  earlyFlakes(ctx, rnd, 34);
+}
+
+// The Lily Pond's near and far detail: pink water lilies on the pads, a
+// leaf boat tied at the jetty, rushes on the far bank, bank stones, ferns
+// and frosted clover in the foreground, and a heron's feather in the reeds.
+function pondDetail(ctx, scene, state, rnd) {
+  // Water lilies, pink, on a few of the pads.
+  for (const [x, y] of [[690, 318], [610, 425], [770, 382], [430, 440]]) {
+    for (let k = 0; k < 6; k++) {
+      const a = k * Math.PI / 3;
+      ctx.fillStyle = k % 2 ? '#f2b6c8' : '#e58fae';
+      ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * 6, y - 4 + Math.sin(a) * 3, 7, 3.5, a, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = PAL.ink; ctx.lineWidth = 0.8; ctx.stroke();
+    }
+    ctx.fillStyle = '#f2c84b'; ctx.beginPath(); ctx.arc(x, y - 5, 3, 0, Math.PI * 2); ctx.fill();
+  }
+  // Rushes along the far bank.
+  ctx.strokeStyle = '#3f5a2a'; ctx.lineWidth = 2;
+  for (let i = 0; i < 40; i++) {
+    const x = 20 + i * 31 + rnd() * 10;
+    if (x > 520 && x < 760) continue; // the Bee Tree's trunk stands there
+    inkLine(ctx, [[x, 292], [x + (rnd() - 0.5) * 8, 262 - rnd() * 18]], rnd, 0.5);
+  }
+  // A leaf boat tied to the jetty post.
+  ctx.save(); ctx.translate(1200, 470);
+  inkShape(ctx, [[-44, 0], [44, 0], [30, 14], [-30, 14]], rnd, '#7a9a4e', PAL.ink, 0.5, 2);
+  ctx.strokeStyle = '#3f5a2a'; ctx.lineWidth = 1.5; inkLine(ctx, [[-36, 6], [36, 6]], rnd, 0.2);
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; inkLine(ctx, [[0, 0], [0, -40]], rnd, 0.2);
+  inkShape(ctx, [[2, -38], [26, -14], [2, -10]], rnd, '#f3e6c6', PAL.ink, 0.3, 1.5);
+  ctx.restore();
+  ctx.strokeStyle = '#a8743f'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(1170, 470); ctx.quadraticCurveTo(1176, 486, 1172, 498); ctx.stroke();
+  // Bank stones along the water's edge.
+  for (const [x, w] of [[60, 40], [210, 30], [470, 46], [560, 26], [720, 38], [1060, 34]]) {
+    inkShape(ctx, [[x - w / 2, 512], [x - w / 3, 498], [x + w / 3, 497], [x + w / 2, 510]], rnd, '#9a96a8', PAL.ink, 0.6, 2);
+    ctx.fillStyle = PAL.snow; ctx.beginPath(); ctx.ellipse(x, 499, w / 3, 3, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // A heron's grey feather caught in the reeds.
+  ctx.save(); ctx.translate(250, 330); ctx.rotate(0.6);
+  inkShape(ctx, [[0, -26], [7, -10], [5, 20], [-5, 20], [-7, -10]], rnd, '#c9c6d6', PAL.ink, 0.4, 1.4);
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1; inkLine(ctx, [[0, -24], [0, 28]], rnd, 0.1);
+  ctx.restore();
+  // Ferns at both near corners, and frosted clover across the bank.
+  for (const [fx, d] of [[30, 1], [1250, -1], [620, 1]]) {
+    ctx.strokeStyle = '#3f5a2a'; ctx.lineWidth = 2.5;
+    for (let k = 0; k < 4; k++) {
+      const tip = [fx + d * (30 + k * 18), 560 - k * 14];
+      inkLine(ctx, [[fx, 636], [fx + d * (10 + k * 8), 600 - k * 8], tip], rnd, 0.8);
+      for (let j = 1; j < 6; j++) {
+        const t = j / 6, px = fx + (tip[0] - fx) * t, py = 636 + (tip[1] - 636) * t;
+        ctx.fillStyle = '#5d7a3a'; ctx.beginPath(); ctx.ellipse(px + 6, py - 4, 8, 3, -0.6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(px - 6, py - 4, 8, 3, 0.6, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+  for (let i = 0; i < 30; i++) {
+    const cx = 80 + rnd() * 1100, cy = 560 + rnd() * 66;
+    ctx.fillStyle = i % 2 ? '#7a9a4e' : '#5d7a3a';
+    for (let k = 0; k < 3; k++) { const a = k * 2.1; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 6, cy + Math.sin(a) * 4, 5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = 'rgba(247,246,240,0.7)'; ctx.beginPath(); ctx.arc(cx, cy - 3, 2.5, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+// The Bee Tree: a great hollow trunk with a round hive door and a honeycomb
+// window, frosted clover at its roots, and Queen Clover's notice board.
+function paintBeeTree(ctx, scene, state, rnd) {
+  sky(ctx, scene, rnd);
+  farTrunks(ctx, scene, rnd);
+  // The trunk fills the middle of the frame.
+  inkShape(ctx, [[420, 0], [1160, 0], [1200, scene.groundY + 20], [380, scene.groundY + 20]], rnd, '#6a4b35', PAL.ink, 3, 3);
+  ctx.strokeStyle = PAL.barkDark; ctx.lineWidth = 3;
+  for (let i = 0; i < 12; i++) { const x = 440 + i * 62 + rnd() * 20; inkLine(ctx, [[x, 0], [x + (rnd() - 0.5) * 30, scene.groundY]], rnd, 3); }
+  wash(ctx, 400, 0, 780, scene.groundY, PAL.barkDark, rnd, 10, 0.3);
+  // Roots spreading into the moss.
+  for (const [x, d] of [[400, -1], [470, -1], [1110, 1], [1180, 1]]) inkShape(ctx, [[x, scene.groundY - 10], [x + d * 90, scene.groundY + 30], [x + d * 30, scene.groundY + 30]], rnd, PAL.bark, PAL.ink, 1, 2.5);
+  // Honey drips down the bark from the comb window.
+  ctx.fillStyle = '#e3a52a';
+  for (const [x, l] of [[930, 80], [990, 120], [1050, 60]]) { ctx.beginPath(); ctx.roundRect(x, 290, 10, l, 5); ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.5; ctx.stroke(); }
+  // The honeycomb window: hexagon cells glowing gold.
+  glow(ctx, 990, 220, 120, PAL.glowWarm, 0.5);
+  inkShape(ctx, [[900, 140], [1080, 140], [1080, 300], [900, 300]], rnd, '#5a3e2a', PAL.ink, 1, 3);
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) {
+    const hx = 918 + c * 30 + (r % 2) * 15, hy = 156 + r * 26;
+    if (hx > 1070) continue;
+    const pts = [];
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; pts.push([hx + Math.cos(a) * 14, hy + Math.sin(a) * 14]); }
+    inkShape(ctx, pts, rnd, rnd() < 0.7 ? '#f2c84b' : '#e3a52a', PAL.ink, 0.2, 1.4);
+  }
+  // The hive door: a round wax-sealed door, frosted shut until Queen Clover is warm.
+  ctx.fillStyle = state.flags.beeWarm ? '#f2c84b' : '#c9b48a';
+  ctx.beginPath(); ctx.ellipse(610, 245, 62, 58, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = '#8c6a2a'; ctx.lineWidth = 2;
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; inkLine(ctx, [[610, 245], [610 + Math.cos(a) * 58, 245 + Math.sin(a) * 54]], rnd, 0.3); }
+  if (!state.flags.beeWarm) {
+    ctx.fillStyle = 'rgba(247,246,240,0.8)';
+    for (let i = 0; i < 18; i++) { const a = rnd() * Math.PI * 2; ctx.beginPath(); ctx.arc(610 + Math.cos(a) * 56, 245 + Math.sin(a) * 52, 3 + rnd() * 3, 0, Math.PI * 2); ctx.fill(); }
+  } else {
+    glow(ctx, 610, 245, 80, PAL.glowWarm, 0.5);
+  }
+  // The landing ledge under the door.
+  inkShape(ctx, [[540, 312], [690, 312], [680, 326], [550, 326]], rnd, PAL.barkLight, PAL.ink, 0.6, 2.5);
+  // Queen Clover's notice board.
+  inkShape(ctx, [[360, 262], [480, 260], [482, 338], [362, 340]], rnd, '#f3e6c6', PAL.ink, 0.8, 2.5);
+  ctx.fillStyle = PAL.ink; ctx.font = 'bold 12px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('THE BEE TREE', 421, 280);
+  ctx.font = '11px Georgia, serif';
+  ctx.fillText('Q. CLOVER', 421, 298);
+  ctx.fillText('honey by', 421, 314);
+  ctx.fillText('appointment', 421, 328);
+  // Moss floor with frosted clover.
+  moss(ctx, scene, rnd);
+  for (let i = 0; i < 14; i++) {
+    const cx = 160 + rnd() * 200, cy = 490 + rnd() * 40;
+    ctx.fillStyle = '#7a9a4e';
+    for (let k = 0; k < 3; k++) { const a = k * 2.1; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 7, cy + Math.sin(a) * 5, 6, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = 'rgba(247,246,240,0.75)'; ctx.beginPath(); ctx.arc(cx, cy - 3, 3, 0, Math.PI * 2); ctx.fill();
+  }
+  // A few sleepy bees on the ledge, wrapped in petals.
+  for (const bx of [560, 670]) {
+    ctx.fillStyle = '#f2c84b'; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(bx, 304, 10, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = PAL.ink; ctx.fillRect(bx - 2, 297, 3, 14);
+    ctx.fillStyle = '#f2b6c8'; ctx.beginPath(); ctx.ellipse(bx + 6, 300, 8, 5, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  beeTreeDetail(ctx, scene, state, rnd);
+  fireflies(ctx, rnd, 8, { x: 60, y: 100, w: 340, h: 300 });
+  earlyFlakes(ctx, rnd, 40);
+}
+
+// One small worker bee in flight, wings up (also used for the bees around
+// the comb window and the straw skep).
+function littleBee(ctx, x, y, s, tilt) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(s, s);
+  ctx.fillStyle = 'rgba(235,240,255,0.85)'; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.ellipse(-3, -8, 6, 4, -0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(4, -8, 6, 4, 0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f2c84b'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.ellipse(0, 0, 9, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = PAL.ink; ctx.fillRect(-3, -5, 2.5, 10); ctx.fillRect(2, -5, 2.5, 10);
+  ctx.beginPath(); ctx.arc(9, -1, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+// The Bee Tree's lived-in detail: ivy up the bark, two little lit hex
+// windows, bee bunting, a wax lantern by the door, a honey bucket catching
+// the drips, jars for sale, a straw skep on a stump among foxgloves, bees in
+// flight, and a frosted flower bank in the foreground.
+function beeTreeDetail(ctx, scene, state, rnd) {
+  const g = scene.groundY;
+  // Ivy climbing the right edge of the trunk (clear of the notice board).
+  ctx.strokeStyle = '#3f5a2a'; ctx.lineWidth = 3;
+  const ivy = [];
+  for (let y = g - 10; y > 20; y -= 30) ivy.push([1168 + Math.sin(y / 40) * 10 - (g - y) * 0.03, y]);
+  inkLine(ctx, ivy, rnd, 1.5);
+  for (const [x, y] of ivy) for (const d of [-1, 1]) {
+    ctx.fillStyle = rnd() < 0.5 ? '#5d7a3a' : '#7a9a4e';
+    ctx.beginPath(); ctx.ellipse(x + d * 11, y - 6, 9, 5, d * 0.6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1; ctx.stroke();
+  }
+  // Bark knots and moss patches.
+  for (const [x, y, r] of [[530, 400, 22], [880, 60, 18], [1130, 400, 20], [700, 120, 14]]) {
+    inkShape(ctx, [[x - r, y], [x, y - r * 0.7], [x + r, y], [x, y + r * 0.7]], rnd, PAL.barkDark, PAL.ink, 2, 2);
+    ctx.fillStyle = '#3a2618'; ctx.beginPath(); ctx.ellipse(x, y, r * 0.45, r * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  for (const [x, y] of [[470, 460], [1150, 450], [860, 470]]) wash(ctx, x - 40, y - 14, 80, 26, '#5d7a3a', rnd, 6, 0.55);
+  // Two little hexagon windows high on the trunk, lit from inside.
+  for (const [hx, hy] of [[540, 96], [780, 70]]) {
+    glow(ctx, hx, hy, 50, PAL.glowWarm, 0.55);
+    const pts = [];
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; pts.push([hx + Math.cos(a) * 22, hy + Math.sin(a) * 22]); }
+    inkShape(ctx, pts, rnd, '#ffd77a', PAL.ink, 0.4, 2.5);
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.5;
+    inkLine(ctx, [[hx - 20, hy], [hx + 20, hy]], rnd, 0.2); inkLine(ctx, [[hx, hy - 19], [hx, hy + 19]], rnd, 0.2);
+    ctx.fillStyle = PAL.snow; ctx.beginPath(); ctx.ellipse(hx, hy - 22, 20, 5, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // Bee-striped bunting strung across the trunk, left of the comb window.
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(500, 128); ctx.quadraticCurveTo(690, 168, 880, 124); ctx.stroke();
+  for (let i = 0; i < 10; i++) {
+    const t = (i + 0.5) / 10, x = 500 + t * 380, y = 128 + Math.sin(t * Math.PI) * 20 - t * 4;
+    inkShape(ctx, [[x - 10, y], [x + 10, y], [x, y + 20]], rnd, i % 2 ? '#f2c84b' : '#2b2122', PAL.ink, 0.3, 1.3);
+  }
+  // A wax lantern on a peg beside the hive door.
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2;
+  inkLine(ctx, [[690, 180], [714, 180], [714, 196]], rnd, 0.2);
+  glow(ctx, 714, 220, 46, PAL.glowWarm, 0.7);
+  inkShape(ctx, [[702, 196], [726, 196], [730, 236], [698, 236]], rnd, '#ffe7a0', PAL.ink, 0.4, 2);
+  ctx.fillStyle = '#e3a52a'; ctx.beginPath(); ctx.ellipse(714, 222, 4, 8, 0, 0, Math.PI * 2); ctx.fill();
+  // A honey bucket catching the longest drip, and jars for sale beside it.
+  inkShape(ctx, [[966, 432], [1014, 432], [1008, 476], [972, 476]], rnd, '#b07a3a', PAL.ink, 0.5, 2.5);
+  ctx.fillStyle = '#f2c84b'; ctx.beginPath(); ctx.ellipse(990, 434, 24, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(990, 432, 26, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+  for (const [jx, s] of [[1048, 1], [1086, 0.85], [1120, 1.1]]) {
+    inkShape(ctx, [[jx - 14 * s, 478], [jx + 14 * s, 478], [jx + 15 * s, 446], [jx - 15 * s, 446]], rnd, '#e3a52a', PAL.ink, 0.4, 2);
+    inkShape(ctx, [[jx - 13 * s, 446], [jx + 13 * s, 446], [jx + 11 * s, 436], [jx - 11 * s, 436]], rnd, '#c8302a', PAL.ink, 0.2, 1.5);
+    ctx.fillStyle = '#fff3d6'; ctx.fillRect(jx - 8 * s, 455, 16 * s, 10);
+  }
+  // A straw skep on an old stump, among frosted foxgloves.
+  inkShape(ctx, [[196, 492], [300, 492], [292, 452], [204, 452]], rnd, PAL.bark, PAL.ink, 0.6, 2.5);
+  ctx.fillStyle = PAL.barkLight; ctx.beginPath(); ctx.ellipse(248, 452, 48, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.stroke();
+  for (let r = 0; r < 5; r++) {
+    const w = 44 - r * 7, y = 444 - r * 14;
+    inkShape(ctx, [[248 - w, y], [248 + w, y], [248 + w - 4, y - 14], [248 - w + 4, y - 14]], rnd, r % 2 ? '#d9b46a' : '#c99a4a', PAL.ink, 0.5, 1.6);
+  }
+  ctx.fillStyle = '#2b2122'; ctx.beginPath(); ctx.ellipse(248, 436, 9, 6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = PAL.snow; ctx.beginPath(); ctx.ellipse(248, 376, 16, 5, 0, 0, Math.PI * 2); ctx.fill();
+  for (const fx of [96, 132, 330]) {
+    ctx.strokeStyle = '#3f5a2a'; ctx.lineWidth = 3; inkLine(ctx, [[fx, g + 8], [fx + 4, g - 110]], rnd, 1);
+    for (let k = 0; k < 6; k++) {
+      ctx.fillStyle = k % 2 ? '#d987b0' : '#c46a9a';
+      ctx.beginPath(); ctx.ellipse(fx + 8, g - 100 + k * 16, 7, 9, 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1; ctx.stroke();
+    }
+  }
+  // Bees in flight, with dotted paths: around the comb and home to the skep.
+  ctx.setLineDash([3, 6]); ctx.strokeStyle = 'rgba(255,243,214,0.7)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(870, 330); ctx.bezierCurveTo(830, 260, 860, 200, 890, 180); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(300, 360); ctx.bezierCurveTo(360, 330, 330, 250, 380, 220); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(1100, 330); ctx.bezierCurveTo(1160, 300, 1130, 220, 1170, 190); ctx.stroke();
+  ctx.setLineDash([]);
+  for (const [x, y, s, t] of [[890, 176, 1, 0.2], [382, 216, 1, -0.3], [1172, 186, 0.9, 0.3], [300, 362, 0.8, 0.5], [512, 330, 0.85, -0.2], [690, 300, 0.75, 0.4]]) littleBee(ctx, x, y, s, t);
+  // A frosted bank of clover and daisies along the near edge.
+  for (let i = 0; i < 46; i++) {
+    const fx = rnd() * W, fy = 560 + rnd() * 70;
+    if (i % 3 === 0) {
+      ctx.fillStyle = '#fff3d6';
+      for (let k = 0; k < 5; k++) { const a = k * 1.26; ctx.beginPath(); ctx.ellipse(fx + Math.cos(a) * 5, fy + Math.sin(a) * 5, 4, 2.5, a, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = '#f2c84b'; ctx.beginPath(); ctx.arc(fx, fy, 2.5, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = i % 3 === 1 ? '#7a9a4e' : '#5d7a3a';
+      for (let k = 0; k < 3; k++) { const a = k * 2.1; ctx.beginPath(); ctx.arc(fx + Math.cos(a) * 6, fy + Math.sin(a) * 4, 5, 0, Math.PI * 2); ctx.fill(); }
+    }
+  }
+}
+
+// The Hill Road: the snowy lane up from the Oak to Hazel's nut store — a
+// milestone, the hill-road postbox, a road-salt bin, a rowan bush, a
+// half-built snow-mouse, a sledge, and Hazel's frozen gate.
+function paintHillRoad(ctx, scene, state, rnd) {
+  sky(ctx, scene, rnd);
+  // Rolling white hills behind.
+  ctx.fillStyle = '#d8d6e6';
+  ctx.beginPath(); ctx.moveTo(0, 320);
+  for (let x = 0; x <= W; x += 64) ctx.lineTo(x, 300 - Math.sin(x / 180) * 40 + rnd() * 6);
+  ctx.lineTo(W, scene.groundY); ctx.lineTo(0, scene.groundY); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.stroke();
+  // Hazel's tree at the top right, with a lit round window high up.
+  inkShape(ctx, [[1100, 0], [1240, 0], [1250, 300], [1090, 300]], rnd, '#5a4030', PAL.ink, 2, 2.5);
+  glow(ctx, 1170, 90, 46, PAL.glowWarm, 0.6);
+  ctx.fillStyle = state.flags.storeLit ? '#ffd77a' : '#6a5a4a';
+  ctx.beginPath(); ctx.arc(1170, 90, 20, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.stroke();
+  // The snowy ground and the lane winding up to the right.
+  ctx.fillStyle = PAL.snow;
+  ctx.beginPath(); ctx.moveTo(0, scene.groundY);
+  for (let x = 0; x <= W; x += 64) ctx.lineTo(x, scene.groundY - x * 0.05 + (rnd() - 0.5) * 8);
+  ctx.lineTo(W, SCENE_H); ctx.lineTo(0, SCENE_H); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; ctx.stroke();
+  wash(ctx, 0, scene.groundY, W, SCENE_H - scene.groundY, '#b9c4e0', rnd, 12, 0.35);
+  ctx.fillStyle = 'rgba(150,140,170,0.35)';
+  ctx.beginPath(); ctx.moveTo(0, 600); ctx.quadraticCurveTo(600, 520, 1100, 440); ctx.lineTo(1140, 452); ctx.quadraticCurveTo(640, 560, 120, 636); ctx.closePath(); ctx.fill();
+  // Tiny pawprints up the lane.
+  ctx.fillStyle = 'rgba(90,80,110,0.6)';
+  for (let i = 0; i < 14; i++) { const t = i / 14; ctx.beginPath(); ctx.ellipse(120 + t * 900, 600 - t * 140 + (i % 2) * 8, 4, 3, 0, 0, Math.PI * 2); ctx.fill(); }
+  // Milestone.
+  inkShape(ctx, [[166, 490], [234, 490], [230, 420], [200, 408], [170, 420]], rnd, '#a8a090', PAL.ink, 0.8, 2.5);
+  ctx.fillStyle = PAL.ink; ctx.font = 'bold 11px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('OAK ½', 200, 440); ctx.fillText('NUTS ¼', 200, 458);
+  ctx.fillStyle = PAL.snow; ctx.beginPath(); ctx.ellipse(200, 410, 24, 6, 0, 0, Math.PI * 2); ctx.fill();
+  // Road-salt bin.
+  inkShape(ctx, [[300, 480], [420, 480], [412, 400], [308, 400]], rnd, '#c99a3a', PAL.ink, 0.8, 2.5);
+  inkShape(ctx, [[300, 400], [420, 400], [414, 384], [306, 384]], rnd, '#a87a2a', PAL.ink, 0.6, 2.5);
+  ctx.fillStyle = PAL.ink; ctx.font = 'bold 13px Georgia, serif'; ctx.fillText('ROAD SALT', 360, 442);
+  ctx.fillStyle = PAL.snow; ctx.beginPath(); ctx.ellipse(360, 384, 58, 8, 0, 0, Math.PI * 2); ctx.fill();
+  // The hill-road postbox on its post, flag up once franked.
+  inkShape(ctx, [[556, 490], [570, 490], [570, 400], [556, 400]], rnd, PAL.bark, PAL.ink, 0.5, 2.5);
+  inkShape(ctx, [[520, 400], [606, 400], [606, 340], [520, 340]], rnd, PAL.accent, PAL.ink, 0.6, 2.5);
+  ctx.fillStyle = PAL.ink; ctx.fillRect(538, 360, 50, 6);
+  ctx.fillStyle = '#fff3d6'; ctx.font = 'bold 10px Georgia, serif'; ctx.fillText('HILL ROAD', 563, 386);
+  ctx.fillStyle = PAL.snow; ctx.beginPath(); ctx.ellipse(563, 338, 48, 9, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5;
+  if (state.flags.hillPost) {
+    inkLine(ctx, [[606, 380], [622, 340]], rnd, 0.1);
+    inkShape(ctx, [[622, 340], [644, 346], [626, 356]], rnd, '#f2c84b', PAL.ink, 0.1, 1.5);
+  } else inkLine(ctx, [[606, 380], [630, 386]], rnd, 0.1);
+  // The rowan bush, heavy with red berries (fewer once Pip picks some).
+  for (const [bx, by, r] of [[740, 400, 60], [800, 360, 70], [850, 410, 54], [780, 300, 50]]) {
+    ctx.fillStyle = '#3f5a2a'; ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.stroke();
+  }
+  ctx.fillStyle = PAL.snow;
+  for (const [bx, by] of [[740, 350], [800, 296], [850, 362], [780, 256]]) { ctx.beginPath(); ctx.ellipse(bx, by, 34, 9, 0, 0, Math.PI * 2); ctx.fill(); }
+  const berries = state.flags.hasBerries ? 10 : 24;
+  for (let i = 0; i < berries; i++) {
+    const bx = 710 + rnd() * 160, by = 300 + rnd() * 130;
+    ctx.fillStyle = '#c8302a'; ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1; ctx.stroke();
+  }
+  // The snow-mouse: two snowballs and two snow ears; berry eyes once Pip gives them.
+  ctx.fillStyle = PAL.snow; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(935, 450, 44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(935, 382, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  for (const ex of [912, 958]) { ctx.beginPath(); ctx.arc(ex, 354, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = '#f2b6c8'; ctx.beginPath(); ctx.arc(935, 390, 4, 0, Math.PI * 2); ctx.fill();
+  if (state.flags.snowmanDone) {
+    ctx.fillStyle = '#c8302a';
+    for (const ex of [925, 945]) { ctx.beginPath(); ctx.arc(ex, 376, 4.5, 0, Math.PI * 2); ctx.fill(); }
+    for (const by of [430, 452, 474]) { ctx.beginPath(); ctx.arc(935, by, 4.5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(935, 394, 8, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+  }
+  // Hazel's gate and fence: iced over until Pip salts the latch.
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 3;
+  for (const fx of [1010, 1210, 1260]) inkShape(ctx, [[fx, 460], [fx + 14, 460], [fx + 14, 280], [fx, 272]], rnd, PAL.barkLight, PAL.ink, 0.5, 2.5);
+  if (state.flags.gateOpen) {
+    inkShape(ctx, [[1040, 450], [1070, 470], [1070, 300], [1040, 290]], rnd, '#a8743f', PAL.ink, 0.5, 2.5);
+  } else {
+    inkShape(ctx, [[1040, 450], [1200, 450], [1200, 290], [1040, 290]], rnd, 'rgba(168,116,63,0.9)', PAL.ink, 0.5, 2.5);
+    ctx.strokeStyle = 'rgba(43,33,34,0.6)'; ctx.lineWidth = 2;
+    for (const gx of [1080, 1120, 1160]) inkLine(ctx, [[gx, 296], [gx, 446]], rnd, 0.4);
+    inkLine(ctx, [[1044, 370], [1196, 370]], rnd, 0.4);
+    ctx.fillStyle = 'rgba(200,225,245,0.85)';
+    for (let i = 0; i < 10; i++) { const ix = 1050 + i * 15; ctx.beginPath(); ctx.moveTo(ix, 290); ctx.lineTo(ix + 6, 290); ctx.lineTo(ix + 3, 310 + rnd() * 18); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = '#c9a24a'; ctx.beginPath(); ctx.arc(1190, 372, 7, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.stroke();
+  }
+  // A little sledge by the lane.
+  inkShape(ctx, [[630, 540], [760, 540], [752, 522], [638, 522]], rnd, PAL.accent, PAL.ink, 0.4, 2.5);
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 3;
+  inkLine(ctx, [[620, 556], [770, 556], [784, 544]], rnd, 0.3);
+  for (const sx of [650, 740]) inkLine(ctx, [[sx, 540], [sx, 556]], rnd, 0.1);
+  hillDetail(ctx, scene, state, rnd);
+  earlyFlakes(ctx, rnd, 70);
+}
+
+// The Hill Road's depth: snowy firs on the far hills, a lit lantern post
+// half-way up the lane, a wren's snow-capped fence, and frosted grass tufts.
+function hillDetail(ctx, scene, state, rnd) {
+  for (const [x, y, s] of [[70, 300, 1], [150, 318, 0.7], [470, 268, 0.8], [660, 262, 1.1], [760, 280, 0.6], [960, 250, 0.9]]) {
+    for (let k = 0; k < 3; k++) {
+      const w = (34 - k * 9) * s, top = y - (40 + k * 26) * s, base = y - k * 26 * s;
+      inkShape(ctx, [[x - w, base], [x + w, base], [x, top]], rnd, '#3f5a4a', PAL.ink, 0.6, 2);
+      ctx.fillStyle = PAL.snow; ctx.beginPath(); ctx.ellipse(x, base - 4 * s, w * 0.7, 4 * s, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    inkShape(ctx, [[x - 4 * s, y + 14 * s], [x + 4 * s, y + 14 * s], [x + 4 * s, y], [x - 4 * s, y]], rnd, PAL.bark, PAL.ink, 0.2, 1.5);
+  }
+  // Lantern post by the lane.
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 3;
+  inkShape(ctx, [[476, 520], [486, 520], [486, 350], [476, 350]], rnd, '#5a4030', PAL.ink, 0.3, 2);
+  inkLine(ctx, [[481, 352], [500, 344], [500, 358]], rnd, 0.1);
+  glow(ctx, 500, 374, 44, PAL.glowWarm, 0.7);
+  inkShape(ctx, [[488, 358], [512, 358], [516, 392], [484, 392]], rnd, '#ffe7a0', PAL.ink, 0.3, 2);
+  ctx.fillStyle = PAL.snow; ctx.beginPath(); ctx.ellipse(500, 356, 16, 4, 0, 0, Math.PI * 2); ctx.fill();
+  // Frosted grass tufts poking through the snow.
+  ctx.strokeStyle = '#6a7a5a'; ctx.lineWidth = 2;
+  for (let i = 0; i < 26; i++) {
+    const x = rnd() * W, y = 520 + rnd() * 110;
+    if (x > 600 && x < 800 && y < 570) continue; // the sledge
+    for (const d of [-6, 0, 6]) inkLine(ctx, [[x, y], [x + d, y - 12 - rnd() * 8]], rnd, 0.3);
+  }
+}
+
+// Hazel's Nut Store: inside her tree — shelves of nuts in jars and sacks, her
+// winter list, a basket lift up the trunk, and a hanging acorn lamp that is
+// dark until Pip brings a glowcap.
+function paintNutStore(ctx, scene, state, rnd) {
+  planksRoom(ctx, scene, rnd, '#8c6040', '#5a3e2a');
+  // Growth rings on the back wall.
+  ctx.strokeStyle = 'rgba(90,62,42,0.6)'; ctx.lineWidth = 3;
+  for (let r = 80; r < 700; r += 60) { ctx.beginPath(); ctx.ellipse(700, 260, r * 1.3, r, 0, 0, Math.PI * 2); ctx.stroke(); }
+  // The nut shelves: three long shelves of jars, acorns and hazelnuts.
+  for (let s = 0; s < 3; s++) {
+    const y = 160 + s * 90;
+    inkShape(ctx, [[120, y], [500, y], [500, y + 12], [120, y + 12]], rnd, '#4a3324', PAL.ink, 0.6, 2.5);
+    for (let j = 0; j < 7; j++) {
+      const jx = 146 + j * 52;
+      if ((s + j) % 3 === 0) {
+        inkShape(ctx, [[jx - 18, y], [jx + 18, y], [jx + 16, y - 50], [jx - 16, y - 50]], rnd, 'rgba(220,235,240,0.55)', PAL.ink, 0.4, 1.8);
+        ctx.fillStyle = '#a8743f';
+        for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(jx - 8 + (k % 3) * 8, y - 10 - Math.floor(k / 3) * 12, 5, 0, Math.PI * 2); ctx.fill(); }
+      } else if ((s + j) % 3 === 1) {
+        ctx.fillStyle = '#8c5a2a'; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(jx, y - 16, 14, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        inkShape(ctx, [[jx - 15, y - 26], [jx + 15, y - 26], [jx + 10, y - 38], [jx - 10, y - 38]], rnd, '#6a4b35', PAL.ink, 0.3, 1.6);
+      } else {
+        inkShape(ctx, [[jx - 20, y], [jx + 20, y], [jx + 14, y - 40], [jx - 14, y - 40]], rnd, '#c9a86a', PAL.ink, 0.6, 1.8);
+      }
+    }
+  }
+  // The hanging acorn lamp, dark until a glowcap goes in it.
+  inkLine(ctx, [[600, 0], [600, 130]], rnd, 0.4);
+  if (state.flags.storeLit) glow(ctx, 600, 170, 260, '#ffd77a', 0.45);
+  inkShape(ctx, [[574, 150], [626, 150], [620, 196], [580, 196]], rnd, state.flags.storeLit ? '#ffe39a' : '#5a4a3a', PAL.ink, 0.4, 2.5);
+  inkShape(ctx, [[566, 152], [634, 152], [622, 128], [578, 128]], rnd, '#6a4b35', PAL.ink, 0.4, 2.5);
+  // Hazel's winter list, pinned to the wall.
+  inkShape(ctx, [[1000, 150], [1120, 154], [1118, 300], [998, 296]], rnd, '#f4ead4', PAL.ink, 0.8, 2.5);
+  ctx.fillStyle = PAL.ink; ctx.font = 'bold 12px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('WINTER LIST', 1060, 170);
+  ctx.font = '11px Georgia, serif'; ctx.textAlign = 'left';
+  ['acorns 400 ✓', 'hazelnuts 220 ✓', 'beech mast ✓', 'walnuts 12', 'a letter from', '  brother Filbert'].forEach((t, i) => ctx.fillText(t, 1010, 194 + i * 18));
+  // The basket lift: a rope up the trunk to the high store.
+  ctx.strokeStyle = '#c9a86a'; ctx.lineWidth = 3;
+  inkLine(ctx, [[1190, 0], [1190, 300]], rnd, 0.4);
+  inkLine(ctx, [[1230, 0], [1230, 300]], rnd, 0.4);
+  inkShape(ctx, [[1170, 300], [1250, 300], [1242, 360], [1178, 360]], rnd, '#a8743f', PAL.ink, 0.8, 2.5);
+  ctx.strokeStyle = 'rgba(43,33,34,0.5)'; ctx.lineWidth = 1.5;
+  for (const y of [318, 336]) inkLine(ctx, [[1176, y], [1244, y]], rnd, 0.3);
+  ctx.fillStyle = '#8c5a2a';
+  for (const ax of [1194, 1212, 1228]) { ctx.beginPath(); ctx.ellipse(ax, 296, 8, 9, 0, 0, Math.PI * 2); ctx.fill(); }
+  // Sacks of beech mast and a nutcracker on a stump.
+  for (const [sx, sy] of [[760, 520], [1060, 520], [1150, 530]]) {
+    inkShape(ctx, [[sx - 40, sy + 40], [sx + 40, sy + 40], [sx + 30, sy - 24], [sx - 30, sy - 24]], rnd, '#c9a86a', PAL.ink, 1, 2.5);
+  }
+  inkShape(ctx, [[430, 460], [510, 460], [506, 500], [434, 500]], rnd, PAL.bark, PAL.ink, 0.6, 2.5);
+  ctx.strokeStyle = '#7d8a96'; ctx.lineWidth = 5;
+  inkLine(ctx, [[450, 456], [470, 410], [490, 456]], rnd, 0.2);
+  // A round door back to the hill road, left.
+  ctx.fillStyle = '#3a2a22';
+  ctx.beginPath(); ctx.ellipse(110, 430, 70, 80, 0, Math.PI, 0); ctx.lineTo(180, 500); ctx.lineTo(40, 500); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 3; ctx.stroke();
+  nutStoreDetail(ctx, scene, state, rnd);
+  // Until the lamp is lit, the store is dim.
+  if (!state.flags.storeLit) {
+    ctx.fillStyle = 'rgba(20,14,24,0.42)';
+    ctx.fillRect(0, 0, W, SCENE_H);
+  }
+}
+
+// Hazel's home comforts: a framed portrait of brother Filbert (whose letter
+// she is waiting for), a garland of acorns, a barrel of hazelnuts, a rocking
+// chair with a knitted blanket, and nut shells on the floor.
+function nutStoreDetail(ctx, scene, state, rnd) {
+  // Filbert's portrait in an oval frame.
+  ctx.fillStyle = '#c99a3a'; ctx.beginPath(); ctx.ellipse(720, 300, 46, 56, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.fillStyle = '#e8d6b0'; ctx.beginPath(); ctx.ellipse(720, 300, 36, 46, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#b8642a';
+  ctx.beginPath(); ctx.ellipse(720, 300, 15, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  for (const ex of [708, 732]) { ctx.beginPath(); ctx.moveTo(ex - 6, 292); ctx.lineTo(ex, 276); ctx.lineTo(ex + 6, 292); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = PAL.ink; for (const ex of [714, 726]) { ctx.beginPath(); ctx.arc(ex, 298, 2, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = '#2f5a6c'; ctx.beginPath(); ctx.ellipse(720, 330, 22, 12, 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#fff3d6'; ctx.font = 'bold 9px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = PAL.ink; ctx.fillText('FILBERT', 720, 366);
+  // A garland of acorns from the lamp cord to the shelves.
+  ctx.strokeStyle = '#c9a86a'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(500, 110); ctx.quadraticCurveTo(550, 140, 598, 112); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(602, 112); ctx.quadraticCurveTo(800, 170, 990, 110); ctx.stroke();
+  for (let i = 0; i < 12; i++) {
+    const t = (i + 0.5) / 12, x = 602 + t * 388, y = 112 + Math.sin(t * Math.PI) * 28 - t * 2;
+    ctx.fillStyle = '#8c5a2a'; ctx.beginPath(); ctx.ellipse(x, y + 8, 6, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#5a3e2a'; ctx.fillRect(x - 6, y, 12, 4);
+  }
+  // A barrel of hazelnuts beside Hazel.
+  inkShape(ctx, [[930, 500], [1000, 500], [1008, 440], [922, 440]], rnd, '#8c5a32', PAL.ink, 0.5, 2.5);
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2;
+  for (const y of [456, 484]) inkLine(ctx, [[924, y], [1006, y]], rnd, 0.2);
+  ctx.fillStyle = '#b07a3a';
+  for (let k = 0; k < 9; k++) { ctx.beginPath(); ctx.arc(934 + (k % 5) * 15 + (k > 4 ? 7 : 0), 440 - (k > 4 ? 9 : 2), 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+  // A rocking chair with a knitted blanket, under the winter list.
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 4;
+  inkLine(ctx, [[1040, 330], [1046, 470]], rnd, 0.2); inkLine(ctx, [[1100, 330], [1094, 470]], rnd, 0.2);
+  inkShape(ctx, [[1036, 420], [1104, 420], [1104, 436], [1036, 436]], rnd, '#a8743f', PAL.ink, 0.3, 2);
+  ctx.beginPath(); ctx.moveTo(1020, 470); ctx.quadraticCurveTo(1070, 498, 1120, 470); ctx.stroke();
+  inkShape(ctx, [[1044, 340], [1098, 340], [1100, 420], [1042, 420]], rnd, '#c8463a', PAL.ink, 0.5, 2);
+  ctx.strokeStyle = '#fff3d6'; ctx.lineWidth = 2;
+  for (const y of [360, 384, 408]) inkLine(ctx, [[1046, y], [1098, y]], rnd, 0.2);
+  // Nut shells scattered on the floor.
+  ctx.fillStyle = '#a8743f'; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1;
+  for (let i = 0; i < 18; i++) { ctx.beginPath(); ctx.ellipse(220 + rnd() * 980, 590 + rnd() * 40, 6, 4, rnd() * 3, 0, Math.PI); ctx.fill(); ctx.stroke(); }
 }

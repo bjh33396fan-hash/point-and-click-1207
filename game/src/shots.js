@@ -1,7 +1,8 @@
-// ROLE: the four staged frames — ?shot=cover|willow|door|win (plus hollow, mill, loft, crown, beetle and snow, only for checking) puts the game in
+// ROLE: the four staged frames — ?shot=cover|beetree|door|win (plus willow, hollow, mill, loft, crown, beetle, hillroad, nutstore, postoffice, pond and snow, only for checking) puts the game in
 // the exact state a screenshot needs (real game state, never a mock render).
 // The cover shows the whole promise at once: Bramble telling Pip where the key
-// is, three things in the satchel, every market hotspot marked, Pip mid-round.
+// is, seven things in the satchel, every market hotspot marked, Pip mid-round;
+// the second frame is the Bee Tree across the lily-pad bridge, Queen Clover talking.
 import { DIALOGUE, dialogueStep } from './dialogue.js';
 
 function openBramble(state, node) {
@@ -17,11 +18,11 @@ export function applyShot(state, name) {
     // The market, mid-round: the magpie's letter delivered (she paid in a
     // silver pin), oil from the drawer, Mrs Beetle's letter still to go.
     state.scene = 'market';
-    state.minutesLeft = 44;
-    state.inventory = ['letterBeetle', 'oil', 'pin', 'cup', 'snowdrop'];
+    state.minutesLeft = 138;
+    state.inventory = ['letterBeetle', 'letterBee', 'letterHazel', 'oil', 'pin', 'cup', 'snowdrop'];
     state.selected = 'oil';
     Object.assign(state.flags, { askedBox: true, hasOil: true, hasPin: true, magpieLetter: true, newtLetter: true, hasCup: true, hasSnowdrop: true });
-    state.pip = { x: 628, y: 506, face: -1 };
+    state.pip = { x: 648, y: 506, face: -1 };
     state.log.push({ text: 'Delivered to the magpie — got a Silver pin.' });
     state.forceHover = 'bramble';
     openBramble(state, 'door');
@@ -76,7 +77,7 @@ export function applyShot(state, name) {
     // The Old Oak door: button key in hand and selected, Mrs Beetle's letter
     // still in the satchel for the burrow under the roots.
     state.scene = 'oakdoor';
-    state.minutesLeft = 35;
+    state.minutesLeft = 42;
     state.inventory = ['letterBeetle', 'oil', 'pin', 'snowdrop', 'key'];
     state.selected = 'key';
     Object.assign(state.flags, { askedBox: true, hasOil: true, hasPin: true, hasKey: true, magpieLetter: true, newtLetter: true, ciderGiven: true, hasSnowdrop: true });
@@ -95,13 +96,55 @@ export function applyShot(state, name) {
     state.log.push({ text: 'Music box oiled.' });
     state.toast = { text: 'The cogs turn freely now. Next: the missing tooth, then the crank.' };
     state.forceHover = 'box';
+  } else if (name === 'beetree') {
+    // The Bee Tree, across the poled lily pads: Queen Clover shivering on her
+    // step, telling Pip where her mittens went; her letter and the bottle
+    // letter in the satchel.
+    state.scene = 'beetree';
+    state.minutesLeft = 112;
+    state.inventory = ['letterBeetle', 'letterHazel', 'letterBee', 'tea', 'pin', 'cup', 'mittens', 'bottle', 'glowcap'];
+    state.selected = 'mittens';
+    Object.assign(state.flags, { askedBox: true, hasPin: true, hasTea: true, magpieLetter: true, newtLetter: true, hasMittens: true, hasReed: true, padBridge: true, hasBottle: true, hasGlowcap: true });
+    state.pip = { x: 500, y: 506, face: 1 };
+    state.log.push({ text: 'Lily-pad bridge made.' });
+    const tree = DIALOGUE.bee;
+    const step = dialogueStep(tree, 'lost', state);
+    state.dialogue = { speaker: tree.speaker, tree: 'bee', node: 'lost', text: step.text, choices: step.choices };
+    state.dialogueHover = 0;
+    state.forceHover = 'bee';
+  } else if (name === 'hillroad') {
+    // For checking only: the hill road, gate still frozen.
+    state.scene = 'hillroad';
+    state.minutesLeft = 40;
+    state.inventory = ['letterHazel', 'pin', 'glowcap', 'candle', 'oil', 'stamp', 'crank', 'salt'];
+    state.selected = 'salt';
+    state.pip = { x: 420, y: 560, face: 1 };
+    state.forceHover = 'gate';
+  } else if (name === 'nutstore') {
+    // For checking only: Hazel's store, lamp lit, Hazel talking.
+    state.scene = 'nutstore';
+    state.minutesLeft = 30;
+    state.inventory = ['letterHazel', 'pin', 'candle', 'oil', 'crank'];
+    Object.assign(state.flags, { gateOpen: true, storeLit: true });
+    state.pip = { x: 520, y: 560, face: 1 };
+    const tree = DIALOGUE.hazel;
+    const step = dialogueStep(tree, 'open', state);
+    state.dialogue = { speaker: tree.speaker, tree: 'hazel', node: 'open', text: step.text, choices: step.choices };
+    state.forceHover = 'hazel';
+  } else if (name === 'postoffice' || name === 'pond') {
+    // For checking only: the two other new places, every hotspot labelled.
+    state.scene = name;
+    state.minutesLeft = 130;
+    state.inventory = ['letterBeetle', 'letterNewt', 'letterBee', 'letterHazel', 'pin', 'tea'];
+    state.pip = name === 'pond' ? { x: 1000, y: 570, face: -1 } : { x: 300, y: 570, face: 1 };
   } else if (name === 'win') {
     // The ending: wound with Mrs Beetle's crank, the box plays, snow falls.
     state.scene = 'hollow';
-    state.minutesLeft = 13;
-    state.inventory = ['key'];
+    state.minutesLeft = 11;
+    state.inventory = [];
     state.selected = null;
-    Object.assign(state.flags, { askedBox: true, hasKey: true, magpieLetter: true, beetleLetter: true, newtLetter: true, ciderGiven: true, snowdropGiven: true, scarfGiven: true, grandadAwake: true, snailFed: true, chestnutGiven: true, button1: true, button2: true, button3: true, parcelDelivered: true, doorOpen: true, boxOiled: true, boxTuned: true, boxPlaying: true });
+    Object.assign(state.flags, { askedBox: true, hasKey: true, magpieLetter: true, beetleLetter: true, newtLetter: true, ciderGiven: true, snowdropGiven: true, scarfGiven: true, grandadAwake: true, snailFed: true, chestnutGiven: true, button1: true, button2: true, button3: true, parcelDelivered: true, doorOpen: true, boxOiled: true, boxTuned: true, boxPlaying: true,
+      beeLetter: true, beeWarm: true, hazelLetter: true, bottleLetter: true, candleLit: true, hillPost: true, snowmanDone: true, feastHoney: true, walnutGiven: true, padBridge: true, gateOpen: true, storeLit: true });
     state.won = true;
     state.forceLabels = false;
     state.pip = { x: 480, y: 560, face: 1 };

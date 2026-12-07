@@ -2,9 +2,9 @@
 // The hook lives here: the wood remembers what Pip did, and lines change for it.
 export function freshState() {
   return {
-    scene: 'market', // market | willow | oakdoor | hollow | crown
-    minutesLeft: 85, // the first snow falls when this hits 0 (config SNOW_MINUTES)
-    inventory: ['letterMagpie', 'letterBeetle', 'letterNewt'], // item ids, in pick-up order; Pip starts with tonight's post
+    scene: 'market', // one of the 12 scenes in scenes.js SCENE_ORDER
+    minutesLeft: 160, // the first snow falls when this hits 0 (config SNOW_MINUTES)
+    inventory: ['letterMagpie', 'letterBeetle', 'letterNewt', 'letterBee', 'letterHazel'], // item ids, in pick-up order; Pip starts with tonight's five letters
     selected: null, // selected inventory item id, or null
     flags: {
       askedBox: false, // asked Bramble the toad about the music box
@@ -31,6 +31,21 @@ export function freshState() {
       scarfGiven: false, // took Hoot the owl her scarf back (a kindness, not required)
       parcelDelivered: false, // brought the Acorn Post parcel to the Old Oak (the fourth delivery)
       button1: false, button2: false, button3: false, // Mr Beetle's lost waistcoat buttons (market, mill, crown)
+      // v4: the Lily Pond, the Bee Tree, the hill road and Hazel's store.
+      hasMittens: false, hasStamp: false, hasSalt: false, hasBerries: false,
+      hasReed: false, hasBottle: false, hasGlowcap: false,
+      padBridge: false, // the lily pads poled into a bridge to the Bee Tree
+      beeLetter: false, // delivered Queen Clover's letter (got the wax candle)
+      beeWarm: false, // gave Queen Clover her lost mittens (the fifth kindness)
+      hillPost: false, // franked the hill-road postbox
+      gateOpen: false, // salted the ice off Hazel's gate
+      snowmanDone: false, // gave the snow-mouse a berry face
+      storeLit: false, // lit Hazel's acorn lamp with a glowcap
+      hazelLetter: false, // delivered Hazel's letter (got the walnut)
+      bottleLetter: false, // delivered the bottle letter to Grandad Newt
+      candleLit: false, // set Queen Clover's candle in the Oak's knot-hole (the third secret)
+      feastHoney: false, // brought the honey pot to Mrs Crumb's bakery
+      walnutGiven: false, // gave Hazel's walnut to Mrs Beetle for Mr Beetle's larder
       doorOpen: false,
       boxOiled: false,
       boxTuned: false, // the comb has all its teeth again

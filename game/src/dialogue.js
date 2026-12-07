@@ -1,6 +1,6 @@
-// ROLE: the talking — dialogue trees for Bramble, the magpie, Mrs Beetle, Hoot the owl,
-// Sheldon the lantern snail, Grandad Newt (asleep in the mill loft) and Newt the
-// miller. Bramble remembers what Pip did:
+// ROLE: the talking — dialogue trees for all nine characters: Bramble, the magpie, Mrs Beetle, Hoot the owl,
+// Sheldon the lantern snail, Grandad Newt (asleep in the mill loft), Newt the
+// miller, Queen Clover the bee and Hazel the squirrel. Bramble remembers what Pip did:
 // ask about the music box and he tells Pip where the oil and the key are;
 // try the oak door first and he teases Pip for it later.
 export const DIALOGUE = {
@@ -206,6 +206,12 @@ export const DIALOGUE = {
   grandad: {
     speaker: 'Grandad Newt',
     open(state) {
+      if (state.flags.grandadAwake && state.flags.bottleLetter) {
+        return {
+          text: '“A letter from my first mate, and the winter song tonight! Best first snow in ninety years, courier.”',
+          choices: [{ label: '“See you at the Oak!”', next: 'bye' }],
+        };
+      }
       if (state.flags.grandadAwake) {
         return {
           text: '“Ninety winters I slept through the song. Not this one! Off you go, courier — I’ll be on the stairs.”',
@@ -226,6 +232,83 @@ export const DIALOGUE = {
         choices: [{ label: '“I’ll be back.”', next: 'bye' }],
       },
       bye: { text: 'Grandad snores on, his nightcap bobble twitching.', choices: [] },
+    },
+  },
+  bee: {
+    speaker: 'Queen Clover',
+    open(state) {
+      const f = state.flags;
+      if (f.beeWarm && f.beeLetter) {
+        return {
+          text: '“Warm paws and news from my sister. Buzz along, courier — the whole hive will hum the winter song with the Oak.”',
+          choices: [{ label: '“Stay warm, Your Majesty!”', next: 'bye' }],
+        };
+      }
+      if (f.beeWarm) {
+        return {
+          text: '“Toasty! Now, did the post bring anything for the Bee Tree? My sister always writes before the snow.”',
+          choices: [{ label: '“Let me look in my satchel.”', next: 'bye' }],
+        };
+      }
+      return {
+        text: '“Bzz… brr… A courier, out on the first-snow night? I lost my mittens in spring and my feet are frozen to the step.”',
+        choices: [
+          { label: '“Where did you lose them?”', next: 'lost' },
+          { label: '“What’s behind the hive door?”', next: 'hive' },
+          { label: '“I’ll find something.”', next: 'bye' },
+        ],
+      };
+    },
+    nodes: {
+      lost: {
+        text: '“At the market, I think, buying seed cake. Somebody honest would have taken them to the post office.”',
+        choices: [{ label: '“The lost-property crate!”', next: 'bye' }],
+      },
+      hive: {
+        text: '“Ten thousand sleepy bees and a winter of honey. We close the door when the Oak’s song plays — not a moment before.”',
+        choices: [{ label: '“Then I’d better hurry.”', next: 'bye' }],
+      },
+      bye: { text: 'Queen Clover tucks her feet under her wings and hums.', choices: [] },
+    },
+  },
+  hazel: {
+    speaker: 'Hazel the squirrel',
+    open(state) {
+      const f = state.flags;
+      if (f.hazelLetter) {
+        return {
+          text: '“Filbert is safe for the winter — I can sleep now! Give Mr Beetle my love with that walnut.”',
+          choices: [{ label: '“I will!”', next: 'bye' }],
+        };
+      }
+      if (!f.storeLit) {
+        return {
+          text: '“Who’s there? Pip? Mind the sacks — my lamp went out and I can’t see my own tail. Three hundred and… oh, I’ve lost count again.”',
+          choices: [
+            { label: '“Your lamp needs a glowcap?”', next: 'lamp' },
+            { label: '“Is that the winter list?”', next: 'list' },
+            { label: '“I’ll be back.”', next: 'bye' },
+          ],
+        };
+      }
+      return {
+        text: '“Light! Bless you, Pip. Now I can see you’ve got that look — the one couriers get when there’s a letter for me.”',
+        choices: [
+          { label: '“Is that the winter list?”', next: 'list' },
+          { label: '“Let me find it.”', next: 'bye' },
+        ],
+      };
+    },
+    nodes: {
+      lamp: {
+        text: '“A glowcap, yes — the ones on the Lily Pond bank burn all night. Mine burned out counting walnuts.”',
+        choices: [{ label: '“I’ll bring one.”', next: 'bye' }],
+      },
+      list: {
+        text: '“All ticked but two: twelve walnuts, and a letter from my brother Filbert. He went south for the winter.”',
+        choices: [{ label: '“Maybe the post can help.”', next: 'bye' }],
+      },
+      bye: { text: 'Hazel goes back to counting, tail curled round her paws.', choices: [] },
     },
   },
   snail: {

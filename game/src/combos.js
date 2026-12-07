@@ -1,4 +1,4 @@
-// ROLE: what happens when you use an item on a hotspot — the puzzle answers.
+// ROLE: what happens when you use an item on a hotspot — the puzzle answers (74 combos).
 // Puzzles are solved from the story, not by combining everything with everything:
 // each combo names its own result, and a wrong pair answers with a story line
 // instead of a generic "that doesn't work".
@@ -284,9 +284,9 @@ export const COMBOS = [
   },
   {
     item: 'key', target: 'door',
-    ok: 'The button key turns with a soft click. The round door swings open.',
+    ok: 'The button key turns with a soft click. The round door swings open — Pip leaves the key in the lock for spring.',
     set: { doorOpen: true },
-    takeItem: false,
+    takeItem: true,
     log: 'Oak door open.',
   },
   {
@@ -301,6 +301,122 @@ export const COMBOS = [
     set: {},
     takeItem: false,
   },
+  // ---- v4: the Lily Pond, the Bee Tree, the hill road and Hazel's store ----
+  {
+    item: 'reed', target: 'lilypads',
+    ok: 'Pip poles the drifting pads into a line with the reed — a green bridge across to the Bee Tree.',
+    set: { padBridge: true },
+    takeItem: true,
+    log: 'Lily-pad bridge made.',
+  },
+  {
+    item: 'letterBee', target: 'bee',
+    ok: 'Queen Clover reads it with all six legs. “From my sister in the clover field! Here — a beeswax candle. Set it where the whole wood can see.”',
+    set: { beeLetter: true },
+    takeItem: true,
+    give: 'candle',
+    log: 'Delivered to Queen Clover — got a Wax candle.',
+  },
+  {
+    item: 'mittens', target: 'bee',
+    ok: 'Queen Clover pulls on the mittens and buzzes for joy. “My lost mittens! Take a pot of honey for the feast, little courier.”',
+    set: { beeWarm: true },
+    takeItem: true,
+    give: 'honeypot',
+    log: 'Queen Clover is warm — got a Honey pot.',
+  },
+  {
+    item: 'stamp', target: 'hillpostbox',
+    ok: 'Pip franks the hill-road box with the snowflake stamp and raises its flag. Tomorrow’s post can go down the hill.',
+    set: { hillPost: true },
+    takeItem: true,
+    log: 'Hill-road postbox franked.',
+  },
+  {
+    item: 'salt', target: 'gate',
+    ok: 'Pip sprinkles the salt on the latch. The ice crackles, softens, lets go — the gate swings open.',
+    set: { gateOpen: true },
+    takeItem: true,
+    log: 'Hazel’s gate open.',
+  },
+  {
+    item: 'berries', target: 'snowmouse',
+    ok: 'Two berries for eyes, three for buttons, one for a smile. The snow-mouse looks almost like Pip.',
+    set: { snowmanDone: true },
+    takeItem: true,
+    log: 'The snow-mouse has a face.',
+  },
+  {
+    item: 'glowcap', target: 'acornlamp',
+    ok: 'Pip sets the glowcap in Hazel’s acorn lamp. The whole store lights up gold and green.',
+    set: { storeLit: true },
+    takeItem: true,
+    log: 'Hazel’s lamp lit.',
+  },
+  {
+    item: 'letterHazel', target: 'hazel',
+    needs: 'storeLit',
+    ok: 'Hazel reads it by the new light. “Filbert is safe for winter! Here — my best walnut, for Mr Beetle’s larder. He always asks.”',
+    set: { hazelLetter: true },
+    takeItem: true,
+    give: 'walnut',
+    log: 'Delivered to Hazel — got a Walnut.',
+  },
+  {
+    item: 'letterHazel', target: 'hazel',
+    needsNot: 'storeLit',
+    ok: 'Hazel squints at it. “Too dark to read a word, dear. My lamp went out yesterday.”',
+    set: {},
+    takeItem: false,
+  },
+  {
+    item: 'bottle', target: 'grandad',
+    needs: 'grandadAwake',
+    ok: 'Grandad Newt uncorks it with shaking paws. “From my old first mate, at the Big Pond! Ninety winters, and he still writes.”',
+    set: { bottleLetter: true },
+    takeItem: true,
+    log: 'Delivered the bottle letter to Grandad Newt.',
+  },
+  {
+    item: 'bottle', target: 'grandad',
+    needsNot: 'grandadAwake',
+    ok: 'Grandad snores right through it. Wake him first — then he can read his post.',
+    set: {},
+    takeItem: false,
+  },
+  {
+    item: 'candle', target: 'knothole',
+    ok: 'Pip sets Queen Clover’s candle in the knot-hole. Far below, burrow after burrow lights a candle back.',
+    set: { candleLit: true },
+    takeItem: true,
+    log: 'A candle in the Oak’s window.',
+  },
+  {
+    item: 'honeypot', target: 'bakery',
+    ok: 'Mrs Crumb takes the honey through the window. “Now the feast cakes will be proper honey cakes!”',
+    set: { feastHoney: true },
+    takeItem: true,
+    log: 'Honey for the feast.',
+  },
+  {
+    item: 'walnut', target: 'burrow',
+    ok: 'Mrs Beetle tucks it away. “Hazel’s walnut! Mr Beetle will be so pleased — he asks every year.”',
+    set: { walnutGiven: true },
+    takeItem: true,
+    log: 'A walnut for Mr Beetle’s larder.',
+  },
+  // Wrong pairs that still answer with the story.
+  { item: 'mittens', target: 'owl', ok: 'Hoot looks at the tiny mittens. “Six fingers? Those are for a bee, dear.”', set: {}, takeItem: false },
+  { item: 'mittens', target: 'hazel', ok: 'Hazel laughs. “Far too small for me. Try the Bee Tree.”', set: {}, takeItem: false },
+  { item: 'letterBee', target: 'hazel', ok: 'Hazel shakes her head. “Q. Clover? That’s the queen over the pond.”', set: {}, takeItem: false },
+  { item: 'letterHazel', target: 'bee', ok: 'Queen Clover hums. “Not mine, sweet. Hazel lives up the hill road.”', set: {}, takeItem: false },
+  { item: 'bottle', target: 'newt', ok: 'Newt reads the label. “Captain Newt? That’s Grandad — up in the loft!”', set: {}, takeItem: false },
+  { item: 'candle', target: 'box', ok: 'A candle won’t wind the box. But a window high in the Oak might want one.', set: {}, takeItem: false },
+  { item: 'honeypot', target: 'bramble', ok: 'Bramble licks his lips. “Not for me — that’s for Mrs Crumb’s feast cakes.”', set: {}, takeItem: false },
+  { item: 'walnut', target: 'hazel', ok: 'Hazel pushes it back. “It’s yours to deliver now!”', set: {}, takeItem: false },
+  { item: 'salt', target: 'snowmouse', ok: 'Salt on a snow-mouse? It would melt its nose off.', set: {}, takeItem: false },
+  { item: 'reed', target: 'newt', ok: 'Newt grins. “A good pole. The pads on the Lily Pond could use one.”', set: {}, takeItem: false },
+  { item: 'berries', target: 'magpie', ok: 'The magpie eyes them. “Pretty — but somebody on the hill needs a face more than I need a snack.”', set: {}, takeItem: false },
 ];
 
 // Find the combo for (item, hotspot id). `needsNot` entries only apply when the

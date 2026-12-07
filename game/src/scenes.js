@@ -1,5 +1,6 @@
-// ROLE: the places — one row per scene: name, sky, ground, exits, where Pip stands.
+// ROLE: the places — one row per scene (12) : name, sky, ground, exits, where Pip stands.
 // Adding a scene is adding a row here plus its hotspots; painters read the row.
+// An exit with `needs` stays shut until that flag is set and says its lockedLine.
 export const SCENES = {
   market: {
     id: 'market',
@@ -12,6 +13,46 @@ export const SCENES = {
     exits: [
       { label: 'Up to the Oak Door →', to: 'oakdoor', x: 1100, y: 420, w: 170, h: 120 },
       { label: '← Willow Stream', to: 'willow', x: 10, y: 440, w: 150, h: 90 },
+      { label: 'Acorn Post Office ↑', to: 'postoffice', x: 1100, y: 300, w: 170, h: 100 },
+    ],
+  },
+  postoffice: {
+    id: 'postoffice',
+    name: 'The Acorn Post Office',
+    tag: 'THE ACORN POST OFFICE',
+    sky: { top: '#3a2a22', mid: '#5a3e2a', low: '#8c6748', moonX: 110, moonY: 380 },
+    groundY: 500, // the office floorboards
+    ground: 'planks',
+    pipStart: { x: 260, y: 570 },
+    exits: [
+      { label: '↓ Back to the market', to: 'market', x: 10, y: 430, w: 200, h: 120 },
+    ],
+  },
+  pond: {
+    id: 'pond',
+    name: 'The Lily Pond',
+    tag: 'THE LILY POND',
+    sky: { top: '#2f2d58', mid: '#6a5888', low: '#d4977e', moonX: 980, moonY: 96 },
+    groundY: 505, // the near bank; the pond fills the middle of the frame
+    ground: 'bank',
+    pipMinY: 540, // Pip keeps to the bank
+    pipStart: { x: 1000, y: 570 },
+    exits: [
+      { label: 'Back up the stream →', to: 'willow', x: 1100, y: 500, w: 170, h: 110 },
+      { label: 'Over the pads to the Bee Tree ↑', to: 'beetree', x: 500, y: 150, w: 280, h: 90, needs: 'padBridge',
+        lockedLine: 'The lily pads have drifted apart — no way across the water yet.' },
+    ],
+  },
+  beetree: {
+    id: 'beetree',
+    name: 'The Bee Tree',
+    tag: 'THE BEE TREE',
+    sky: { top: '#2b2a54', mid: '#62527e', low: '#c98a72', moonX: 200, moonY: 90 },
+    groundY: 480,
+    ground: 'moss',
+    pipStart: { x: 300, y: 560 },
+    exits: [
+      { label: '↓ Back over the pads', to: 'pond', x: 10, y: 430, w: 200, h: 120 },
     ],
   },
   willow: {
@@ -22,9 +63,11 @@ export const SCENES = {
     groundY: 470, // the near bank; the stream runs across below it
     ground: 'bank',
     pipStart: { x: 980, y: 499 }, // on the bank, not in the stream
+    pipMaxY: 499, // Pip keeps to the bank and never walks into the water
     exits: [
       { label: 'Back to the market →', to: 'market', x: 1100, y: 420, w: 170, h: 120 },
       { label: 'Into the mill ↑', to: 'mill', x: 870, y: 172, w: 190, h: 76 },
+      { label: '← Lily Pond', to: 'pond', x: 10, y: 230, w: 150, h: 90 },
     ],
   },
   mill: {
@@ -63,6 +106,33 @@ export const SCENES = {
     exits: [
       { label: '← Back to the market', to: 'market', x: 10, y: 430, w: 180, h: 120 },
       { label: 'Into the hollow ↑', to: 'hollow', x: 560, y: 120, w: 170, h: 110, needs: 'doorOpen' },
+      { label: 'Hill Road →', to: 'hillroad', x: 1170, y: 470, w: 110, h: 110 },
+    ],
+  },
+  hillroad: {
+    id: 'hillroad',
+    name: 'The Hill Road',
+    tag: 'THE HILL ROAD',
+    sky: { top: '#2a2a50', mid: '#5f5a86', low: '#c9a0a0', moonX: 640, moonY: 90 },
+    groundY: 470,
+    ground: 'snow',
+    pipStart: { x: 230, y: 570 },
+    exits: [
+      { label: '← Back to the Oak Door', to: 'oakdoor', x: 10, y: 500, w: 210, h: 110 },
+      { label: 'Up to Hazel’s Nut Store ↑', to: 'nutstore', x: 1020, y: 140, w: 240, h: 90, needs: 'gateOpen',
+        lockedLine: 'Hazel’s gate is frozen shut — the latch is solid ice.' },
+    ],
+  },
+  nutstore: {
+    id: 'nutstore',
+    name: 'Hazel’s Nut Store',
+    tag: 'HAZEL’S NUT STORE',
+    sky: { top: '#3a2a22', mid: '#5a3e2a', low: '#8c6748', moonX: 1170, moonY: 90 },
+    groundY: 500,
+    ground: 'planks',
+    pipStart: { x: 300, y: 570 },
+    exits: [
+      { label: '↓ Back to the hill road', to: 'hillroad', x: 10, y: 430, w: 200, h: 120 },
     ],
   },
   hollow: {
@@ -92,5 +162,5 @@ export const SCENES = {
   },
 };
 
-export const SCENE_ORDER = ['market', 'willow', 'mill', 'loft', 'oakdoor', 'hollow', 'crown'];
+export const SCENE_ORDER = ['market', 'postoffice', 'willow', 'pond', 'beetree', 'mill', 'loft', 'oakdoor', 'hillroad', 'nutstore', 'hollow', 'crown'];
 export const SCENE_COUNT = SCENE_ORDER.length;

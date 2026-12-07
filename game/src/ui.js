@@ -6,10 +6,10 @@ import { PAL, W, H, HUD_H, SCENE_H } from './config.js';
 import { ITEMS, slotRect, drawItemIcon, SATCHEL_SLOTS, ITEM_ORDER } from './items.js';
 import { SCENE_COUNT } from './scenes.js';
 // People who answer Pip, each with a dialogue tree: Bramble, the magpie, Newt,
-// Mrs Beetle, Hoot the owl and Sheldon the lantern snail. Endings: the winter
-// song, A Perfect Round, the secret Whole Wood Sings, and the snow coming first.
-const CHARACTER_COUNT = 7;
-const ENDING_COUNT = 4;
+// Mrs Beetle, Hoot the owl, Sheldon the lantern snail, Grandad Newt, Queen
+// Clover the bee and Hazel the squirrel. Endings: the table ENDINGS below
+// (six ways the song can play) plus the snow coming first.
+const CHARACTER_COUNT = 9;
 // Puzzles, counted from the data: every item use that changes the story
 // (COMBOS rows that set flags), every action gated behind what someone told
 // Pip (lockedWhen), and the button hunt.
@@ -19,7 +19,37 @@ import { COMBOS } from './combos.js';
 import { HOTSPOTS } from './hotspots.js';
 import { drawSnail } from './painters.js';
 import { sparkle, mulberry32 } from './ink.js';
-import { drawToad, drawMagpie, drawNewt, drawBeetle, drawOwl, drawGrandad } from './characters.js';
+import { drawToad, drawMagpie, drawNewt, drawBeetle, drawOwl, drawGrandad, drawSquirrel, drawBee } from './characters.js';
+
+// The round's tallies, shared by the goal chip and the win card.
+export function tally(f) {
+  return {
+    post: [f.magpieLetter, f.beetleLetter, f.newtLetter, f.parcelDelivered, f.beeLetter, f.hazelLetter, f.bottleLetter].filter(Boolean).length,
+    kind: [f.ciderGiven, f.snowdropGiven, f.scarfGiven, f.grandadAwake, f.beeWarm].filter(Boolean).length,
+    secrets: [f.snailFed, f.chestnutGiven, f.candleLit].filter(Boolean).length,
+    buttons: [f.button1, f.button2, f.button3].filter(Boolean).length,
+    chores: [f.hillPost, f.snowmanDone, f.feastHoney, f.walnutGiven].filter(Boolean).length,
+  };
+}
+export const POST_TOTAL = 7, KIND_TOTAL = 5, SECRET_TOTAL = 3;
+
+// The ways the winter song can end, best first: the first row whose test
+// passes is the ending shown. The snow coming first is the seventh ending.
+export const ENDINGS = [
+  { title: 'SECRET ENDING · THE WHOLE WOOD SINGS', line: 'Every stair lit, every window glowing, every paw warm, every friend here. The wood will remember this snow.',
+    test: (t) => t.post === POST_TOTAL && t.kind === KIND_TOTAL && t.secrets === SECRET_TOTAL },
+  { title: 'A PERFECT ROUND', line: 'Every letter read, every friend warm. The box plays under its new star, and nobody in the wood was forgotten.',
+    test: (t) => t.post === POST_TOTAL && t.kind === KIND_TOTAL },
+  { title: 'THE LAST LETTER HOME', line: 'All seven deliveries made before the snow — though a few friends in the wood are still cold tonight.',
+    test: (t) => t.post === POST_TOTAL },
+  { title: 'A WARM WOOD', line: 'Everyone Pip met is warm tonight. Some of the post will have to wait for the spring song.',
+    test: (t) => t.kind === KIND_TOTAL },
+  { title: 'THE EARLY SONG', line: 'Pip ran straight for the Oak and the song played long before the snow. The rest of the round can wait for morning.',
+    test: (t, state) => state.minutesLeft >= 70 },
+  { title: 'THE WINTER SONG PLAYS', line: 'The box plays and every burrow closes its door — but someone in the wood is still waiting on Pip…',
+    test: () => true },
+];
+const ENDING_COUNT = ENDINGS.length + 1;
 
 // Who is talking, as a round portrait at the left of the dialogue strip.
 const PORTRAITS = {
@@ -30,6 +60,8 @@ const PORTRAITS = {
   owl: (ctx, cx, cy) => drawOwl(ctx, cx, cy + 76, 0.6, false),
   snail: (ctx, cx, cy) => { ctx.save(); ctx.translate(cx, cy); ctx.scale(1.9, 1.9); drawSnail(ctx, -4, 10); ctx.restore(); },
   grandad: (ctx, cx, cy) => drawGrandad(ctx, cx - 4, cy + 80, 0.55, false),
+  hazel: (ctx, cx, cy) => drawSquirrel(ctx, cx - 6, cy + 74, 0.62),
+  bee: (ctx, cx, cy) => drawBee(ctx, cx, cy + 70, 0.58, false),
 };
 
 function panel(ctx, x, y, w, h, r = 10, fill = PAL.uiPanel) {
@@ -66,10 +98,8 @@ export function drawTopBar(ctx, state, scene) {
     ctx.fillText(scope, sx + 14, 33);
   }
   // Under the title: tonight's goal and how the round is going.
-  const f = state.flags;
-  const post = [f.magpieLetter, f.beetleLetter, f.newtLetter, f.parcelDelivered].filter(Boolean).length;
-  const kind = [f.ciderGiven, f.snowdropGiven, f.scarfGiven, f.grandadAwake].filter(Boolean).length;
-  const goal = `GOAL: wake the Old Oak’s music box   ·   Post ${post}/4   ·   Kind deeds ${kind}/4`;
+  const t = tally(state.flags);
+  const goal = `GOAL: wake the Old Oak’s music box   ·   Post ${t.post}/${POST_TOTAL}   ·   Kind deeds ${t.kind}/${KIND_TOTAL}`;
   ctx.font = 'bold 14px Georgia, serif';
   const gw = ctx.measureText(goal).width;
   panel(ctx, 14, 58, gw + 28, 28, 14, 'rgba(248,239,218,0.9)');
@@ -97,10 +127,10 @@ export function drawInventory(ctx, state) {
     ctx.lineWidth = selected ? 3.5 : 2;
     ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 8); ctx.stroke();
     if (held) {
-      drawItemIcon(ctx, held, r.x + r.w / 2, r.y + 23, 1.0);
-      ctx.fillStyle = PAL.ink; ctx.font = 'bold 12px Georgia, serif';
+      drawItemIcon(ctx, held, r.x + r.w / 2, r.y + 23, 0.92);
+      ctx.fillStyle = PAL.ink; ctx.font = 'bold 11px Georgia, serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(ITEMS[held].name, r.x + r.w / 2, r.y + r.h - 11, r.w - 8);
+      ctx.fillText(ITEMS[held].name, r.x + r.w / 2, r.y + r.h - 11, r.w - 6);
     }
     ctx.restore();
   }
@@ -108,13 +138,14 @@ export function drawInventory(ctx, state) {
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
   if (last) {
     ctx.fillStyle = '#ffe9a8'; ctx.font = 'italic 16px Georgia, serif';
-    ctx.fillText(`✓ ${last.text}`, W - 26, SCENE_H + 30, W - 790);
+    ctx.fillText(`✓ ${last.text}`, W - 26, SCENE_H + 30, W - 806);
   }
   ctx.fillStyle = '#e8d6b0'; ctx.font = '14px Georgia, serif';
   const hint = state.selected
     ? `${ITEMS[state.selected].name}: ${ITEMS[state.selected].blurb}`
+    : state.won ? 'Satchel empty — the night’s round is done.'
     : 'Pick an item, then click where to use it';
-  ctx.fillText(hint, W - 26, SCENE_H + 58, W - 760);
+  ctx.fillText(hint, W - 26, SCENE_H + 58, W - 806);
 }
 
 // Hotspot markers: a small gold sparkle on the thing plus a name tag, the
@@ -234,32 +265,25 @@ export function drawToast(ctx, state) {
 }
 
 // Win card: the ending, drawn low-right so the playing box and its notes show.
-// Endings: the plain winter song, "A Perfect Round" when all four
-// deliveries went out and all four kindnesses were done, and the hidden
-// "The Whole Wood Sings" when both secrets were found as well. (The fourth
-// ending, the snow coming first, is drawSnowCard below.)
+// The first ENDINGS row whose test passes names the ending; the stats line
+// shows how the round went. (The seventh ending, the snow coming first, is
+// drawSnowCard below.)
 export function drawWinCard(ctx, state) {
-  const f = state.flags;
-  const letters = [f.magpieLetter, f.beetleLetter, f.newtLetter, f.parcelDelivered].filter(Boolean).length;
-  const kind = [f.ciderGiven, f.snowdropGiven, f.scarfGiven, f.grandadAwake].filter(Boolean).length;
-  const secrets = [f.snailFed, f.chestnutGiven].filter(Boolean).length;
-  const buttons = [f.button1, f.button2, f.button3].filter(Boolean).length;
-  const perfect = letters === 4 && kind === 4;
-  const whole = perfect && secrets === 2;
+  const t = tally(state.flags);
+  const ending = ENDINGS.find((e) => e.test(t, state));
   panel(ctx, 520, 478, 740, 150, 16);
   ctx.fillStyle = PAL.accent; ctx.font = 'bold 26px Georgia, serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(whole ? 'SECRET ENDING · THE WHOLE WOOD SINGS' : perfect ? 'A PERFECT ROUND' : 'THE WINTER SONG PLAYS', 890, 506);
+  ctx.fillText(ending.title, 890, 506, 710);
   ctx.fillStyle = PAL.ink; ctx.font = '17px Georgia, serif';
-  ctx.fillText(whole ? 'Every stair lit, every paw warm, every friend here. The wood will remember this snow.'
-    : perfect ? 'The box plays under its new star, and nobody in the wood was forgotten.' : 'The box plays and every burrow closes its door — but someone in the wood is still waiting on Pip…', 890, 538, 710);
-  ctx.font = 'bold 17px Georgia, serif';
-  ctx.fillText(`Post ${letters}/4  ·  Kindnesses ${kind}/4  ·  Secrets ${secrets}/2  ·  Buttons ${buttons}/3  ·  ${state.minutesLeft} min to spare`, 890, 568, 710);
+  ctx.fillText(ending.line, 890, 538, 710);
+  ctx.font = 'bold 16px Georgia, serif';
+  ctx.fillText(`Post ${t.post}/${POST_TOTAL}  ·  Kindnesses ${t.kind}/${KIND_TOTAL}  ·  Secrets ${t.secrets}/${SECRET_TOTAL}  ·  Chores ${t.chores}/4  ·  Buttons ${t.buttons}/3  ·  ${state.minutesLeft} min to spare`, 890, 568, 710);
   ctx.font = 'italic 15px Georgia, serif'; ctx.fillStyle = 'rgba(43,33,34,0.75)';
-  ctx.fillText('Click anywhere to play again.', 890, 602);
+  ctx.fillText(`Ending ${ENDINGS.indexOf(ending) + 1} of ${ENDING_COUNT}  ·  Click anywhere to play again.`, 890, 602);
 }
 
-// The third ending: the first snow fell before the music box played.
+// The seventh ending: the first snow fell before the music box played.
 export function drawSnowCard(ctx, state) {
   ctx.fillStyle = 'rgba(235,240,250,0.35)';
   ctx.fillRect(0, 0, W, SCENE_H);

@@ -1,9 +1,212 @@
-// ROLE: the things you can point at — one row per hotspot: scene, shape, verb, line.
+// ROLE: the things you can point at — one row per hotspot (94 rows across 12 scenes): scene, shape, verb, line.
 // Verbs: LOOK (a line of description) · USE (do it, maybe with a selected item)
 // TALK (an NPC answers, and remembers) · TAKE (pick it up).
 // `when` is a flag test: 'flag' shows the hotspot only while set, '!flag' only
 // while unset. `lockedWhen` gates the action behind what someone told Pip.
 export const HOTSPOTS = [
+  // ---- The Acorn Post Office ----
+  {
+    id: 'lostbox', scene: 'postoffice', kind: 'use', verb: 'TAKE', label: 'Lost property',
+    shape: { type: 'rect', x: 960, y: 390, w: 160, h: 110 },
+    markDy: -50,
+    look: 'The lost-property crate: a moss cap, a thimble, odd buttons.',
+    take: 'mittens',
+    takeLine: 'Tiny knitted mittens, labelled “Q. CLOVER, THE BEE TREE”. Somebody’s paws will be cold tonight.',
+    emptyLine: 'Only a moss cap and a thimble left. Nobody has claimed them since spring.',
+  },
+  {
+    id: 'stampdesk', scene: 'postoffice', kind: 'use', verb: 'TAKE', label: 'Stamp desk',
+    shape: { type: 'rect', x: 570, y: 334, w: 130, h: 60 },
+    markDy: -20,
+    look: 'The ink pad and the snowflake stamp.',
+    take: 'stamp',
+    takeLine: 'The snowflake stamp. Post that is franked with it may travel on the first-snow night.',
+    emptyLine: 'Just the ink pad now, purple and a little dry.',
+  },
+  {
+    id: 'postmap', scene: 'postoffice', kind: 'use', verb: 'LOOK', label: 'Map of the wood',
+    shape: { type: 'rect', x: 820, y: 90, w: 300, h: 210 },
+    look: 'Every stop on Pip’s round: market, post office, willow, pond, Bee Tree, mill, loft, Oak door, hill road, nut store, hollow and crown. Twelve places, one night.',
+  },
+  {
+    id: 'pigeonholes', scene: 'postoffice', kind: 'use', verb: 'LOOK', label: 'Pigeonholes',
+    shape: { type: 'rect', x: 380, y: 110, w: 380, h: 220 },
+    look: 'Twenty-four pigeonholes, all empty but for old cards. Tonight’s post is already in Pip’s satchel — five letters, and the Oak parcel waits in the box by the door.',
+  },
+  {
+    id: 'postcalendar', scene: 'postoffice', kind: 'use', verb: 'LOOK', label: 'Calendar',
+    shape: { type: 'rect', x: 150, y: 120, w: 130, h: 160 },
+    markDy: -64, // marker on the red header, its tag above the calendar
+    look: 'Tonight is circled twice in red: FIRST SNOW — WAKE THE BOX.',
+  },
+  {
+    id: 'postscale', scene: 'postoffice', kind: 'use', verb: 'LOOK', label: 'Letter scale', minor: true,
+    shape: { type: 'rect', x: 400, y: 330, w: 100, h: 56 },
+    look: 'A brass scale for weighing post. A parcel heavier than a hazelnut costs two stamps.',
+  },
+  {
+    id: 'postkettle', scene: 'postoffice', kind: 'use', verb: 'LOOK', label: 'Kettle', minor: true,
+    shape: { type: 'rect', x: 1160, y: 330, w: 100, h: 160 },
+    look: 'The office kettle, always on. Pip has no time for tea tonight.',
+  },
+  // ---- The Lily Pond ----
+  {
+    id: 'lilypads', scene: 'pond', kind: 'use', verb: 'USE', label: 'Drifting lily pads',
+    shape: { type: 'ellipse', x: 640, y: 400, rx: 220, ry: 48 },
+    look: 'Big enough for a mouse to stand on — but they have drifted apart. Something long could pole them into a line.',
+  },
+  {
+    id: 'reedbed', scene: 'pond', kind: 'use', verb: 'TAKE', label: 'Reed bed',
+    shape: { type: 'rect', x: 60, y: 300, w: 170, h: 200 },
+    look: 'Tall reeds, brown-tipped and stiff with frost.',
+    take: 'reed',
+    takeLine: 'Pip snaps off a hollow reed, twice as long as a mouse. A good pole.',
+    emptyLine: 'Plenty more reeds, but one pole is enough.',
+  },
+  {
+    id: 'pondbottle', scene: 'pond', kind: 'use', verb: 'TAKE', label: 'Bobbing bottle',
+    shape: { type: 'ellipse', x: 900, y: 478, rx: 46, ry: 26 },
+    when: '!hasBottle',
+    look: 'A bottle bobbing at the edge, a rolled letter inside.',
+    take: 'bottle',
+    takeLine: 'A letter in a bottle, washed down from the Big Pond: “For Captain Newt, the Mill Loft”. Post is post!',
+  },
+  {
+    id: 'pondglow', scene: 'pond', kind: 'use', verb: 'TAKE', label: 'Glowcaps',
+    shape: { type: 'rect', x: 280, y: 450, w: 110, h: 60 },
+    look: 'Glowcaps on the bank, shining blue-green.',
+    take: 'glowcap',
+    takeLine: 'Pip picks one glowcap. It will glow all night in any lamp.',
+    emptyLine: 'The rest are too small to light anything.',
+  },
+  {
+    id: 'jetty', scene: 'pond', kind: 'use', verb: 'LOOK', label: 'Little jetty',
+    shape: { type: 'rect', x: 960, y: 400, w: 240, h: 50 },
+    look: 'The frog ferry’s jetty. The ferry stopped for winter last week; the sign says “BACK AT SPRING SONG”.',
+  },
+  {
+    id: 'iceedge', scene: 'pond', kind: 'use', verb: 'LOOK', label: 'Thin ice', minor: true,
+    shape: { type: 'ellipse', x: 330, y: 350, rx: 90, ry: 22 },
+    look: 'Ice creeping in from the edges. By morning the whole pond will be a skating rink.',
+  },
+  {
+    id: 'dragonfly', scene: 'pond', kind: 'use', verb: 'LOOK', label: 'Dragonfly', minor: true,
+    shape: { type: 'rect', x: 740, y: 250, w: 60, h: 44 },
+    look: 'A dragonfly with a glow-bead, the pond’s night watchman.',
+  },
+  // ---- The Bee Tree ----
+  {
+    id: 'bee', scene: 'beetree', kind: 'talk', verb: 'TALK', label: 'Queen Clover',
+    shape: { type: 'rect', x: 720, y: 300, w: 140, h: 150 },
+    markDy: -96,
+    look: 'Queen Clover, queen of the Bee Tree, shivering on her doorstep.',
+  },
+  {
+    id: 'hivedoor', scene: 'beetree', kind: 'use', verb: 'LOOK', label: 'Hive door',
+    shape: { type: 'ellipse', x: 610, y: 245, rx: 62, ry: 58 },
+    look: 'A round door of old wax, frosted at the edges. The bees inside are humming to keep warm.',
+  },
+  {
+    id: 'honeycomb', scene: 'beetree', kind: 'use', verb: 'LOOK', label: 'Honeycomb window',
+    shape: { type: 'rect', x: 900, y: 140, w: 180, h: 160 },
+    look: 'Every cell full and capped. The Bee Tree is ready for winter — all but its queen.',
+  },
+  {
+    id: 'beeboard', scene: 'beetree', kind: 'use', verb: 'LOOK', label: 'Notice board',
+    shape: { type: 'rect', x: 360, y: 260, w: 122, h: 80 },
+    markDy: -46, // marker on the board's top edge, so its writing stays readable
+    look: '“THE BEE TREE · Q. CLOVER · honey by appointment.” Underneath, in small writing: “and kindness”.',
+  },
+  {
+    id: 'clover', scene: 'beetree', kind: 'use', verb: 'LOOK', label: 'Frosted clover', minor: true,
+    shape: { type: 'rect', x: 240, y: 480, w: 200, h: 60 },
+    look: 'The last clover of the year, white with frost.',
+  },
+  // ---- The Hill Road ----
+  {
+    id: 'gate', scene: 'hillroad', kind: 'use', verb: 'USE', label: 'Frozen gate',
+    shape: { type: 'rect', x: 1040, y: 290, w: 160, h: 160 },
+    when: '!gateOpen',
+    look: 'Hazel’s gate. The latch has frozen into one lump of ice.',
+  },
+  {
+    id: 'gateopen', scene: 'hillroad', kind: 'use', verb: 'LOOK', label: 'Open gate',
+    shape: { type: 'rect', x: 1040, y: 290, w: 160, h: 160 },
+    when: 'gateOpen',
+    look: 'The gate hangs open. The path climbs up to Hazel’s lit window.',
+  },
+  {
+    id: 'saltbin', scene: 'hillroad', kind: 'use', verb: 'TAKE', label: 'Road-salt bin',
+    shape: { type: 'rect', x: 300, y: 384, w: 120, h: 96 },
+    markDy: -50,
+    look: 'The hill road’s salt bin.',
+    take: 'salt',
+    takeLine: 'A pinch of road salt in a twist of paper. Salt eats ice.',
+    emptyLine: 'Salt for the whole hill road. Pip takes only what one latch needs.',
+  },
+  {
+    id: 'hillpostbox', scene: 'hillroad', kind: 'use', verb: 'USE', label: 'Hill-road postbox',
+    shape: { type: 'rect', x: 516, y: 330, w: 96, h: 160 },
+    markDy: -56,
+    look: 'The hill-road postbox. Its flag is down: no franked post, so tomorrow’s collection will pass it by.',
+  },
+  {
+    id: 'rowan', scene: 'hillroad', kind: 'use', verb: 'TAKE', label: 'Rowan bush',
+    shape: { type: 'rect', x: 690, y: 250, w: 180, h: 200 },
+    look: 'A rowan bush, red with berries.',
+    take: 'berries',
+    takeLine: 'A sprig of rowan berries, bright as buttons.',
+    emptyLine: 'The rest are for the birds.',
+  },
+  {
+    id: 'snowmouse', scene: 'hillroad', kind: 'use', verb: 'USE', label: 'Snow-mouse',
+    shape: { type: 'rect', x: 886, y: 330, w: 100, h: 166 },
+    markDy: 50, // marker on the body, so the face (or the missing face) shows
+    look: 'Somebody started a snow-mouse and ran home before giving it a face.',
+  },
+  {
+    id: 'milestone', scene: 'hillroad', kind: 'use', verb: 'LOOK', label: 'Milestone', minor: true,
+    shape: { type: 'rect', x: 160, y: 404, w: 80, h: 90 },
+    look: 'OAK ½ · NUTS ¼. In mouse miles, which are very short.',
+  },
+  {
+    id: 'sledge', scene: 'hillroad', kind: 'use', verb: 'LOOK', label: 'Sledge', minor: true,
+    shape: { type: 'rect', x: 620, y: 516, w: 166, h: 46 },
+    look: 'A red sledge. Tomorrow, when the snow is deep, the whole wood will slide down this road.',
+  },
+  // ---- Hazel's Nut Store ----
+  {
+    id: 'hazel', scene: 'nutstore', kind: 'talk', verb: 'TALK', label: 'Hazel the squirrel',
+    shape: { type: 'rect', x: 760, y: 310, w: 170, h: 190 },
+    markDy: -100,
+    look: 'Hazel the squirrel, counting walnuts in the dark.',
+  },
+  {
+    id: 'acornlamp', scene: 'nutstore', kind: 'use', verb: 'USE', label: 'Acorn lamp',
+    shape: { type: 'rect', x: 560, y: 120, w: 80, h: 90 },
+    look: 'Hazel’s acorn lamp, cold and dark. Its glowcap burned out yesterday.',
+  },
+  {
+    id: 'shelves', scene: 'nutstore', kind: 'use', verb: 'LOOK', label: 'Nut shelves',
+    shape: { type: 'rect', x: 120, y: 100, w: 380, h: 250 },
+    look: 'Jars and sacks, every one labelled in Hazel’s tidy paw: enough for the longest winter.',
+  },
+  {
+    id: 'winterlist', scene: 'nutstore', kind: 'use', verb: 'LOOK', label: 'Winter list',
+    shape: { type: 'rect', x: 1000, y: 150, w: 120, h: 150 },
+    markDy: -70,
+    look: 'Everything ticked but two: “walnuts 12” and “a letter from brother Filbert”.',
+  },
+  {
+    id: 'nutlift', scene: 'nutstore', kind: 'use', verb: 'LOOK', label: 'Basket lift',
+    shape: { type: 'rect', x: 1166, y: 230, w: 90, h: 134 },
+    look: 'A basket on a rope, for hauling nuts up to the high store. Hazel rides it down when she is late.',
+  },
+  {
+    id: 'nutcracker', scene: 'nutstore', kind: 'use', verb: 'LOOK', label: 'Nutcracker', minor: true,
+    shape: { type: 'rect', x: 426, y: 404, w: 90, h: 96 },
+    look: 'A nutcracker made from two bent nails. Hazel never uses it — she has teeth.',
+  },
   // ---- The Mill Loft ----
   {
     id: 'grandad', scene: 'loft', kind: 'talk', verb: 'TALK', label: 'Grandad Newt',
@@ -73,7 +276,7 @@ export const HOTSPOTS = [
     emptyLine: 'One chestnut left in the pan, for Newt’s own supper.',
   },
   {
-    id: 'stones', scene: 'mill', kind: 'use', verb: 'LOOK', label: 'Millstones',
+    id: 'millstones', scene: 'mill', kind: 'use', verb: 'LOOK', label: 'Millstones',
     shape: { type: 'ellipse', x: 640, y: 430, rx: 150, ry: 56 },
     markDy: -60,
     look: 'The millstones grind slower and slower. When the wheel freezes at midnight, they will sleep till spring.',
