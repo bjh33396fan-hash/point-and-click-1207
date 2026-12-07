@@ -1,4 +1,4 @@
-// ROLE: the places — one row per scene (12) : name, sky, ground, exits, where Pip stands.
+// ROLE: the places — one row per scene (13) : name, sky, ground, exits, where Pip stands.
 // Adding a scene is adding a row here plus its hotspots; painters read the row.
 // An exit with `needs` stays shut until that flag is set and says its lockedLine.
 export const SCENES = {
@@ -121,6 +121,19 @@ export const SCENES = {
       { label: '← Back to the Oak Door', to: 'oakdoor', x: 10, y: 500, w: 210, h: 110 },
       { label: 'Up to Hazel’s Nut Store ↑', to: 'nutstore', x: 1020, y: 140, w: 240, h: 90, needs: 'gateOpen',
         lockedLine: 'Hazel’s gate is frozen shut — the latch is solid ice.' },
+      { label: 'Frozen Falls →', to: 'falls', x: 1110, y: 500, w: 170, h: 110 },
+    ],
+  },
+  falls: {
+    id: 'falls',
+    name: 'The Frozen Falls',
+    tag: 'THE FROZEN FALLS',
+    sky: { top: '#1f2450', mid: '#4f5a8e', low: '#a9b6d6', moonX: 1060, moonY: 96 },
+    groundY: 492, // the iced pool's snowy rim
+    ground: 'snow',
+    pipStart: { x: 260, y: 570 },
+    exits: [
+      { label: '← Back to the Hill Road', to: 'hillroad', x: 10, y: 400, w: 220, h: 100 },
     ],
   },
   nutstore: {
@@ -162,5 +175,5 @@ export const SCENES = {
   },
 };
 
-export const SCENE_ORDER = ['market', 'postoffice', 'willow', 'pond', 'beetree', 'mill', 'loft', 'oakdoor', 'hillroad', 'nutstore', 'hollow', 'crown'];
+export const SCENE_ORDER = ['market', 'postoffice', 'willow', 'pond', 'beetree', 'mill', 'loft', 'oakdoor', 'hillroad', 'nutstore', 'falls', 'hollow', 'crown'];
 export const SCENE_COUNT = SCENE_ORDER.length;

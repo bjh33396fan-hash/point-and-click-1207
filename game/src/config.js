@@ -1,7 +1,7 @@
 // ROLE: constants for ACORN POST — canvas size, palette, timing.
 // A hand-drawn point and click game in a mouse-sized wood: Pip the courier
 // mouse must wake the Old Oak's music box before the first snow seals the
-// burrows at midnight. 12 scenes, data tables carry the rest.
+// burrows at midnight. 13 scenes, data tables carry the rest.
 export const W = 1280;
 export const H = 720;
 export const HUD_H = 84; // inventory strip height at the bottom

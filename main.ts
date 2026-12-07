@@ -13,21 +13,25 @@
 // the best endings, and three secrets (a honey cake for the lantern snail,
 // a chestnut from the mill stove for Bramble's cold paws, a candle in the
 // Oak's knot-hole) unlock the hidden one; let the snow clock run out and the
-// snow comes first. And the wood remembers: Bramble the toad
-// recalls what Pip asked and which door Pip tried first.
+// snow comes first. And the wood remembers: help someone (or a friend of
+// theirs) and they greet Pip with what they remember — 25 remembered lines
+// across all ten characters, marked with a gold "remembers…" tag — while the
+// satchel strip keeps the wood's running list of Pip's 21 possible deeds.
+// Past the hill road, Tumble the mole squints at the Frozen Falls until Pip
+// finds his spectacles; his ice chime makes the falls ring again.
 // The game is this directory's game/ folder: plain static files a desktop
 // browser loads offline (game/index.html and its ES modules, no library, no
 // network request). This program hands it in: it copies game/ and
 // screenshots/ from beside this file to /output and writes
 // /output/dossier.json, the summary the judge reads, with the vendored
-// make.fun library. Counts (from the data tables in game/src/): 12 scenes,
-// 94 hotspot rows, 30 puzzles, 26 items (5 letters, a bottle letter, the Oak
+// make.fun library. Counts (from the data tables in game/src/): 13 scenes,
+// 101 hotspot rows, 32 puzzles, 28 items (5 letters, a bottle letter, the Oak
 // parcel, hazel oil, silver pin, button key, old crank, cider cup, snowdrop,
 // red scarf, honey cake, roast chestnut, nettle tea, tiny mittens, snow stamp,
 // road salt, rowan berries, hollow reed, glowcap, wax candle, honey pot,
-// walnut), 9 characters who answer (Bramble, the magpie, Mrs Beetle, Newt,
+// walnut, spectacles, ice chime), 10 characters who answer (Bramble, the magpie, Mrs Beetle, Newt,
 // Grandad Newt, Hoot, Sheldon the lantern snail, Queen Clover the bee, Hazel
-// the squirrel), 74 item combinations, 7 endings,
+// the squirrel, Tumble the mole), 78 item combinations, 25 remembered lines, 7 endings,
 // and Mr Beetle's 3 lost buttons hidden in three places —
 // puzzles solved from the story, not by combining everything with everything.
 //

@@ -1,6 +1,6 @@
-// ROLE: the talking — dialogue trees for all nine characters: Bramble, the magpie, Mrs Beetle, Hoot the owl,
+// ROLE: the talking — dialogue trees for all ten characters: Bramble, the magpie, Mrs Beetle, Hoot the owl,
 // Sheldon the lantern snail, Grandad Newt (asleep in the mill loft), Newt the
-// miller, Queen Clover the bee and Hazel the squirrel. Bramble remembers what Pip did:
+// miller, Queen Clover the bee, Hazel the squirrel and Tumble the mole. Bramble remembers what Pip did:
 // ask about the music box and he tells Pip where the oil and the key are;
 // try the oak door first and he teases Pip for it later.
 export const DIALOGUE = {
@@ -250,6 +250,16 @@ export const DIALOGUE = {
           choices: [{ label: '“Let me look in my satchel.”', next: 'bye' }],
         };
       }
+      if (state.flags.hasMittens) {
+        return {
+          text: '“Bzz… brr… A courier, out on the first-snow night? I lost my mittens in spring and my feet are frozen to the step.”',
+          choices: [
+            { label: '“Are these yours, Your Majesty?”', next: 'found' },
+            { label: '“What’s behind the hive door?”', next: 'hive' },
+            { label: '“Hold on, Clover.”', next: 'bye' },
+          ],
+        };
+      }
       return {
         text: '“Bzz… brr… A courier, out on the first-snow night? I lost my mittens in spring and my feet are frozen to the step.”',
         choices: [
@@ -260,6 +270,10 @@ export const DIALOGUE = {
       };
     },
     nodes: {
+      found: {
+        text: '“My mittens! Six of them, and not one missing. Slip them on my feet, Pip — quick, before I freeze to the step.”',
+        choices: [{ label: '“Right away.”', next: 'bye' }],
+      },
       lost: {
         text: '“At the market, I think, buying seed cake. Somebody honest would have taken them to the post office.”',
         choices: [{ label: '“The lost-property crate!”', next: 'bye' }],
@@ -309,6 +323,40 @@ export const DIALOGUE = {
         choices: [{ label: '“Maybe the post can help.”', next: 'bye' }],
       },
       bye: { text: 'Hazel goes back to counting, tail curled round her paws.', choices: [] },
+    },
+  },
+  mole: {
+    speaker: 'Tumble the mole',
+    open(state) {
+      if (state.flags.fallsSing) {
+        return {
+          text: '“Hear them? Glass bells, all the way down. The falls haven’t rung like that since I was a pup.”',
+          choices: [
+            { label: '“They’re beautiful, Tumble.”', next: 'bye' },
+            { label: '“Come and hear the Oak sing tonight.”', next: 'bye' },
+          ],
+        };
+      }
+      if (state.flags.moleSees) {
+        return {
+          text: '“Hang the chime on the lip of the falls, courier. The wind does the rest.”',
+          choices: [{ label: '“On my way.”', next: 'bye' }],
+        };
+      }
+      return {
+        text: '“Who’s there? A badger? A very small badger? I dropped my spectacles somewhere by the falls and now the whole world is fog.”',
+        choices: [
+          { label: '“What are you cutting?”', next: 'ice' },
+          { label: '“I’ll look for them.”', next: 'bye' },
+        ],
+      };
+    },
+    nodes: {
+      ice: {
+        text: '“Ice for the cold-stores, and a chime for the falls. They used to ring on the night of the winter song. Not since they froze so hard.”',
+        choices: [{ label: '“I’ll find your spectacles.”', next: 'bye' }],
+      },
+      bye: { text: 'Tumble goes back to tapping the ice, by feel.', choices: [] },
     },
   },
   snail: {

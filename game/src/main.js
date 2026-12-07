@@ -10,10 +10,12 @@ import { ITEMS, slotRect, SATCHEL_SLOTS } from './items.js';
 import { findCombo, WRONG_COMBO_LINES } from './combos.js';
 import { DIALOGUE, dialogueStep } from './dialogue.js';
 import { paintScene } from './painters.js';
-import { drawPip, drawToad, drawMagpie, drawNewt, drawBeetle, drawOwl, drawGrandad, drawBee, drawSquirrel } from './characters.js';
+import { litFigure, lightPass } from './light.js';
+import { drawPip, drawToad, drawMagpie, drawNewt, drawBeetle, drawOwl, drawGrandad, drawBee, drawSquirrel, drawMole } from './characters.js';
 import { drawTopBar, drawInventory, drawHotspotLabels, drawDialogue, drawToast, drawWinCard, drawSnowCard, drawCursorTip, hotspotCenter } from './ui.js';
 import { makeMouse, hotspotAt, exitAt, slotAt, dialogueChoiceAt, handleKey } from './input.js';
 import { applyShot } from './shots.js';
+import { recall, syncDeeds } from './memories.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -29,7 +31,7 @@ if (params.get('shot')) applyShot(state, params.get('shot'));
 
 // Which flag an item sets when Pip picks it up.
 const TAKE_FLAG = { oil: 'hasOil', pin: 'hasPin', key: 'hasKey', snowdrop: 'hasSnowdrop', parcel: 'hasParcel', scarf: 'hasScarf', cake: 'hasCake', chestnut: 'hasChestnut', tea: 'hasTea',
-  mittens: 'hasMittens', stamp: 'hasStamp', salt: 'hasSalt', berries: 'hasBerries', reed: 'hasReed', bottle: 'hasBottle', glowcap: 'hasGlowcap' };
+  mittens: 'hasMittens', stamp: 'hasStamp', salt: 'hasSalt', berries: 'hasBerries', reed: 'hasReed', bottle: 'hasBottle', glowcap: 'hasGlowcap', specs: 'hasSpecs' };
 
 function toast(text) {
   state.toast = { text };
@@ -51,6 +53,7 @@ function openDialogue(treeName) {
   if (!tree) return;
   const step = dialogueStep(tree, 'open', state);
   state.dialogue = { speaker: tree.speaker, tree: treeName, node: 'open', text: step.text, choices: step.choices };
+  recall(state.dialogue, state); // the wood remembers: a helped friend says so, once
   state.dialogueHover = -1;
   if (treeName === 'bramble') state.flags.metBramble = true;
 }
@@ -219,6 +222,7 @@ window.addEventListener('keydown', (ev) => {
 });
 
 function step() {
+  syncDeeds(state);
   if (!state.walkTarget) return;
   const dx = state.walkTarget.x - state.pip.x;
   const dy = state.walkTarget.y - state.pip.y;
@@ -251,34 +255,40 @@ function drawExits(scene) {
 function draw() {
   const scene = SCENES[state.scene];
   paintScene(ctx, scene, state);
+  // Every figure is lit by the place's own key light (light.js): a contact
+  // shadow at the feet, the near side warmed, the far side shaded.
+  // fig(x, y = feet, height in px, painter on the figure's own layer).
+  const fig = (x, y, h, paint) => litFigure(ctx, state.scene, x, y, h, paint);
   if (state.scene === 'market') {
-    drawToad(ctx, 250, 492, 1.05);
-    drawMagpie(ctx, 1012, 318, 1.15);
+    fig(250, 494, 150, (c) => drawToad(c, 250, 494, 1.15));
+    fig(1012, 318, 90, (c) => drawMagpie(c, 1012, 318, 1.25));
   }
-  if (state.scene === 'willow') drawNewt(ctx, 560, 490, 1.0);
-  if (state.scene === 'loft' && !state.flags.grandadAwake) drawGrandad(ctx, 645, 500, 0.95, false);
-  if (state.scene === 'loft' && state.flags.grandadAwake) drawGrandad(ctx, 645, 500, 0.95, true);
-  if (state.scene === 'crown') drawOwl(ctx, 830, 472, 0.95, state.flags.scarfGiven);
+  if (state.scene === 'willow') fig(560, 490, 160, (c) => drawNewt(c, 560, 490, 1.1));
+  if (state.scene === 'loft') fig(645, 500, 150, (c) => drawGrandad(c, 645, 500, 1.05, !!state.flags.grandadAwake));
+  if (state.scene === 'crown') fig(830, 472, 150, (c) => drawOwl(c, 830, 472, 1.05, state.flags.scarfGiven));
   // Mrs Beetle waits on her doorstep for the post (and goes to bed once she
   // has her snowdrop).
-  if (state.scene === 'oakdoor' && !state.flags.snowdropGiven) drawBeetle(ctx, 1110, 516, 0.95);
+  if (state.scene === 'oakdoor' && !state.flags.snowdropGiven) fig(1110, 516, 140, (c) => drawBeetle(c, 1110, 516, 1.05));
   // Queen Clover on the Bee Tree step; Hazel among her sacks.
-  if (state.scene === 'beetree') drawBee(ctx, 790, 446, 0.95, state.flags.beeWarm);
-  if (state.scene === 'nutstore') drawSquirrel(ctx, 840, 500, 1.0);
+  if (state.scene === 'beetree') fig(790, 452, 150, (c) => drawBee(c, 790, 452, 1.12, state.flags.beeWarm));
+  if (state.scene === 'nutstore') fig(840, 500, 165, (c) => drawSquirrel(c, 840, 500, 1.1));
+  if (state.scene === 'falls') fig(900, 516, 185, (c) => drawMole(c, 900, 516, 1.15, state.flags.moleSees));
   // The wood remembers: once the song plays, everyone Pip brought post or a
   // kindness to comes up the stairs to listen.
   if (state.scene === 'hollow' && state.flags.boxPlaying) {
     const f = state.flags;
-    if (f.hazelLetter) drawSquirrel(ctx, 1200, 474, 0.55);
-    if (f.beeWarm) drawBee(ctx, 520, 250, 0.45, true);
-    if (f.ciderGiven) drawToad(ctx, 140, 612, 0.8);
-    if (f.newtLetter) drawNewt(ctx, 300, 606, 0.72);
-    if (f.beetleLetter) drawBeetle(ctx, 400, 612, 0.8);
-    if (f.magpieLetter) drawMagpie(ctx, 1090, 128, 1.0);
-    if (f.scarfGiven) drawOwl(ctx, 930, 214, 0.55, true);
-    if (f.grandadAwake) drawGrandad(ctx, 230, 470, 0.6, true);
+    if (f.hazelLetter) fig(1200, 474, 80, (c) => drawSquirrel(c, 1200, 474, 0.55));
+    if (f.moleSees) fig(1010, 472, 80, (c) => drawMole(c, 1010, 472, 0.5, true));
+    if (f.beeWarm) fig(520, 250, 60, (c) => drawBee(c, 520, 250, 0.45, true));
+    if (f.ciderGiven) fig(140, 612, 105, (c) => drawToad(c, 140, 612, 0.8));
+    if (f.newtLetter) fig(300, 606, 105, (c) => drawNewt(c, 300, 606, 0.72));
+    if (f.beetleLetter) fig(400, 612, 105, (c) => drawBeetle(c, 400, 612, 0.8));
+    if (f.magpieLetter) fig(1090, 128, 70, (c) => drawMagpie(c, 1090, 128, 1.0));
+    if (f.scarfGiven) fig(930, 214, 80, (c) => drawOwl(c, 930, 214, 0.55, true));
+    if (f.grandadAwake) fig(230, 470, 85, (c) => drawGrandad(c, 230, 470, 0.6, true));
   }
-  drawPip(ctx, state);
+  fig(state.pip.x, state.pip.y, 150, (c) => drawPip(c, state));
+  lightPass(ctx, state.scene);
   if (!state.won) drawExits(scene);
   const visible = hotspotsFor(state.scene).filter((h) => hotspotVisible(h, state.flags));
   // Screenshots label the main hotspots only; small "minor" ones (extra

@@ -1,4 +1,4 @@
-// ROLE: the things you can point at — one row per hotspot (94 rows across 12 scenes): scene, shape, verb, line.
+// ROLE: the things you can point at — one row per hotspot (101 rows across 13 scenes): scene, shape, verb, line.
 // Verbs: LOOK (a line of description) · USE (do it, maybe with a selected item)
 // TALK (an NPC answers, and remembers) · TAKE (pick it up).
 // `when` is a flag test: 'flag' shows the hotspot only while set, '!flag' only
@@ -173,6 +173,47 @@ export const HOTSPOTS = [
     id: 'sledge', scene: 'hillroad', kind: 'use', verb: 'LOOK', label: 'Sledge', minor: true,
     shape: { type: 'rect', x: 620, y: 516, w: 166, h: 46 },
     look: 'A red sledge. Tomorrow, when the snow is deep, the whole wood will slide down this road.',
+  },
+  // ---- The Frozen Falls ----
+  {
+    id: 'falls', scene: 'falls', kind: 'use', verb: 'USE', label: 'Frozen falls',
+    shape: { type: 'rect', x: 572, y: 80, w: 236, h: 380 },
+    look: 'The whole waterfall froze in one night. It hangs silent, like a held breath.',
+  },
+  {
+    id: 'mole', scene: 'falls', kind: 'talk', verb: 'TALK', label: 'Tumble the mole',
+    shape: { type: 'rect', x: 850, y: 360, w: 104, h: 156 },
+    markDy: -90,
+    look: 'Tumble the mole, the wood’s ice-cutter, squinting at nothing.',
+  },
+  {
+    id: 'snowbank', scene: 'falls', kind: 'use', verb: 'TAKE', label: 'Glint in the snowbank',
+    shape: { type: 'rect', x: 110, y: 450, w: 170, h: 50 },
+    when: '!hasSpecs',
+    look: 'Something round and brass glints in the snow.',
+    take: 'specs',
+    takeLine: 'A pair of round brass spectacles, half buried. Somebody here must be squinting.',
+    emptyLine: 'Just snow now, and a little spectacle-shaped hollow.',
+  },
+  {
+    id: 'molehill', scene: 'falls', kind: 'use', verb: 'LOOK', label: 'Tumble’s molehill',
+    shape: { type: 'rect', x: 1130, y: 392, w: 140, h: 108 },
+    look: 'T. MOLE · ICE. A round door in a snowy molehill, its lamp lit for visitors.',
+  },
+  {
+    id: 'icesledge', scene: 'falls', kind: 'use', verb: 'LOOK', label: 'Ice sledge', minor: true,
+    shape: { type: 'rect', x: 960, y: 460, w: 120, h: 96 },
+    look: 'Blocks of clear ice, cut for the wood’s cold-stores. Tumble cuts them by feel.',
+  },
+  {
+    id: 'icepool', scene: 'falls', kind: 'use', verb: 'LOOK', label: 'Iced pool', minor: true,
+    shape: { type: 'rect', x: 420, y: 500, w: 400, h: 64 },
+    look: 'The pool under the falls, frozen glass-smooth. Skate marks loop across it.',
+  },
+  {
+    id: 'icicles', scene: 'falls', kind: 'use', verb: 'LOOK', label: 'Icicles', minor: true,
+    shape: { type: 'rect', x: 336, y: 120, w: 230, h: 70 },
+    look: 'A fringe of icicles along the cliff, each one longer than Pip.',
   },
   // ---- Hazel's Nut Store ----
   {
@@ -399,7 +440,7 @@ export const HOTSPOTS = [
     look: 'Bramble has sold hazel oil from the same toadstool for forty winters. He remembers every mouse who ever bought a drop.',
   },
   {
-    id: 'cart', scene: 'market', kind: 'use', verb: 'LOOK', label: 'Nut cart',
+    id: 'cart', scene: 'market', kind: 'use', verb: 'LOOK', label: 'Nut cart', minor: true,
     shape: { type: 'rect', x: 340, y: 390, w: 120, h: 100 },
     markDy: -40, // marker on the nut sacks, tag clear of the drawer's tag
     look: 'Bramble’s cart: sacks of hazelnuts, a tiny brass scale, and a drawer with a toad-sized latch.',
@@ -415,7 +456,7 @@ export const HOTSPOTS = [
     emptyLine: 'Empty now — the hazel oil is in your satchel.',
   },
   {
-    id: 'puddle', scene: 'market', kind: 'use', verb: 'LOOK', label: 'Rain puddle',
+    id: 'puddle', scene: 'market', kind: 'use', verb: 'LOOK', label: 'Rain puddle', minor: true,
     shape: { type: 'ellipse', x: 880, y: 470, rx: 104, ry: 30 },
     look: 'A rain puddle as wide as a pond to a mouse. Wet magpie footprints lead from it to the signpost.',
   },

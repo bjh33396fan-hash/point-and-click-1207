@@ -1,5 +1,5 @@
 // ROLE: the things Pip carries — one row per item: name, icon drawing, blurb.
-// 26 items. The satchel strip shows each item's icon and name. Pip starts
+// 28 items. The satchel strip shows each item's icon and name. Pip starts
 // with five letters (magpie, Mrs Beetle, Newt, Queen Clover, Hazel), finds a
 // sixth in a bottle on the Lily Pond, and the Oak parcel waits in the Acorn
 // Post box; delivering them earns the pin, the crank, Newt's cider, a wax
@@ -8,7 +8,8 @@
 // lost mittens for Queen Clover) unlock the best ending; three secrets (a
 // honey cake for Sheldon, a mill chestnut for Bramble, a candle in the Oak's
 // knot-hole) unlock the hidden one. Salt, a reed, a glowcap and a stamp open
-// the new ways. Everything is earned from the story, not combined blindly.
+// the new ways; at the Frozen Falls, Tumble the mole's lost spectacles earn
+// his ice chime. Everything is earned from the story, not combined blindly.
 import { inkLine, inkShape, mulberry32 } from './ink.js';
 import { PAL } from './config.js';
 
@@ -272,6 +273,35 @@ export const ITEMS = {
       ctx.restore();
     },
   },
+  specs: {
+    id: 'specs', name: 'Spectacles', uses: 1,
+    blurb: 'Round brass spectacles, found in a snowbank by the Frozen Falls. Somebody is squinting.',
+    draw(ctx, x, y, s, rnd) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 3;
+      for (const ex of [-9, 9]) { ctx.beginPath(); ctx.arc(ex, 0, 8, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(200,230,250,0.6)';
+      for (const ex of [-9, 9]) { ctx.beginPath(); ctx.arc(ex, 0, 6.5, 0, Math.PI * 2); ctx.fill(); }
+      ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.5;
+      inkLine(ctx, [[-1, 0], [1, 0]], rnd, 0.1);
+      inkLine(ctx, [[-17, -2], [-22, -6]], rnd, 0.1); inkLine(ctx, [[17, -2], [22, -6]], rnd, 0.1);
+      ctx.restore();
+    },
+  },
+  chime: {
+    id: 'chime', name: 'Ice chime', uses: 1,
+    blurb: 'Five icicles on a twig, cut by Tumble the mole. They ring like little bells.',
+    draw(ctx, x, y, s, rnd) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5;
+      inkLine(ctx, [[-16, -12], [16, -12]], rnd, 0.2);
+      for (let i = 0; i < 5; i++) {
+        const cx = -12 + i * 6;
+        inkShape(ctx, [[cx - 2, -10], [cx + 2, -10], [cx + 1, 4 + i * 3], [cx - 1, 4 + i * 3]], rnd, '#d6ecf8', PAL.ink, 0.1, 1.2);
+      }
+      ctx.restore();
+    },
+  },
   candle: {
     id: 'candle', name: 'Wax candle', uses: 1,
     blurb: 'Queen Clover’s beeswax candle: “Set it where the whole wood can see the Oak is awake.”',
@@ -337,7 +367,7 @@ function drawLetter(ctx, x, y, s, rnd, inkColour) {
 }
 
 export const ITEM_ORDER = ['letterMagpie', 'letterBeetle', 'letterNewt', 'letterBee', 'letterHazel', 'bottle', 'oil', 'pin', 'key', 'crank', 'cup', 'snowdrop', 'parcel', 'scarf', 'cake', 'chestnut', 'tea',
-  'mittens', 'stamp', 'salt', 'berries', 'reed', 'glowcap', 'candle', 'honeypot', 'walnut'];
+  'mittens', 'stamp', 'salt', 'berries', 'reed', 'glowcap', 'candle', 'honeypot', 'walnut', 'specs', 'chime'];
 export const SATCHEL_SLOTS = 9; // empty slots drawn so the satchel reads as a bag with room
 
 // Satchel slot geometry, shared by ui.js and input.js: icon on top, name below.

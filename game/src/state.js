@@ -2,7 +2,7 @@
 // The hook lives here: the wood remembers what Pip did, and lines change for it.
 export function freshState() {
   return {
-    scene: 'market', // one of the 12 scenes in scenes.js SCENE_ORDER
+    scene: 'market', // one of the 13 scenes in scenes.js SCENE_ORDER
     minutesLeft: 160, // the first snow falls when this hits 0 (config SNOW_MINUTES)
     inventory: ['letterMagpie', 'letterBeetle', 'letterNewt', 'letterBee', 'letterHazel'], // item ids, in pick-up order; Pip starts with tonight's five letters
     selected: null, // selected inventory item id, or null
@@ -56,6 +56,8 @@ export function freshState() {
     memory: {
       bramble: [], // e.g. 'asked about the music box', 'tried the door first'
     },
+    deeds: [], // the wood remembers: deed flags in the order Pip did them (memories.js)
+    heard: [], // MEMORIES rows already said, so each is said once
     log: [], // discovery log, newest last: {text}
     dialogue: null, // {speaker, text, choices} or null
     toast: null, // one-line result banner {text}

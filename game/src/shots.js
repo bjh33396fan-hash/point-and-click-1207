@@ -1,9 +1,12 @@
-// ROLE: the four staged frames — ?shot=cover|beetree|door|win (plus willow, hollow, mill, loft, crown, beetle, hillroad, nutstore, postoffice, pond and snow, only for checking) puts the game in
+// ROLE: the four staged frames — ?shot=cover|beetree|falls|win (plus willow, door, hollow, mill, loft, crown, beetle, hillroad, nutstore, postoffice, pond and snow, only for checking) puts the game in
 // the exact state a screenshot needs (real game state, never a mock render).
-// The cover shows the whole promise at once: Bramble telling Pip where the key
-// is, seven things in the satchel, every market hotspot marked, Pip mid-round;
-// the second frame is the Bee Tree across the lily-pad bridge, Queen Clover talking.
+// The cover shows the whole promise at once: Bramble remembering that Pip put
+// the magpie's post first and telling Pip where the key is, seven things in
+// the satchel, the market hotspots marked, the wood's deed list; the second
+// frame is the Bee Tree, Queen Clover remembering the lily-pad crossing; the
+// third the Frozen Falls ringing, Tumble the mole remembering his spectacles.
 import { DIALOGUE, dialogueStep } from './dialogue.js';
+import { recall } from './memories.js';
 
 function openBramble(state, node) {
   const step = dialogueStep(DIALOGUE.bramble, node, state);
@@ -24,8 +27,14 @@ export function applyShot(state, name) {
     Object.assign(state.flags, { askedBox: true, hasOil: true, hasPin: true, magpieLetter: true, newtLetter: true, hasCup: true, hasSnowdrop: true });
     state.pip = { x: 648, y: 506, face: -1 };
     state.log.push({ text: 'Delivered to the magpie — got a Silver pin.' });
+    state.deeds = ['newtLetter', 'magpieLetter'];
     state.forceHover = 'bramble';
-    openBramble(state, 'door');
+    // Bramble opens with what he remembers: the magpie's post came first.
+    const bt = DIALOGUE.bramble;
+    const open = dialogueStep(bt, 'open', state);
+    state.dialogue = recall({ speaker: bt.speaker, tree: 'bramble', node: 'open', text: open.text, choices: open.choices }, state);
+    state.dialogueHover = 0;
+    state.flags.metBramble = true;
   } else if (name === 'willow') {
     // The Willow Stream: Newt is telling Pip about the stream freezing and
     // the first snowdrop, his letter still in the satchel.
@@ -107,11 +116,31 @@ export function applyShot(state, name) {
     Object.assign(state.flags, { askedBox: true, hasPin: true, hasTea: true, magpieLetter: true, newtLetter: true, hasMittens: true, hasReed: true, padBridge: true, hasBottle: true, hasGlowcap: true });
     state.pip = { x: 500, y: 506, face: 1 };
     state.log.push({ text: 'Lily-pad bridge made.' });
+    state.deeds = ['newtLetter', 'magpieLetter'];
+    // Queen Clover remembers how Pip got here: poling over the lily pads.
     const tree = DIALOGUE.bee;
-    const step = dialogueStep(tree, 'lost', state);
-    state.dialogue = { speaker: tree.speaker, tree: 'bee', node: 'lost', text: step.text, choices: step.choices };
+    const step = dialogueStep(tree, 'open', state);
+    state.dialogue = recall({ speaker: tree.speaker, tree: 'bee', node: 'open', text: step.text, choices: step.choices }, state);
     state.dialogueHover = 0;
     state.forceHover = 'bee';
+  } else if (name === 'falls') {
+    // The third frame: the Frozen Falls ringing, Tumble the mole (spectacles
+    // back on) remembering both things Pip did for him.
+    state.scene = 'falls';
+    state.minutesLeft = 64;
+    // Late in the round: four letters out (Queen Clover's paid in the candle),
+    // Bramble, Mrs Beetle and the bees warmed, road salt from the hill bin,
+    // only Hazel's letter left to carry.
+    state.inventory = ['letterHazel', 'pin', 'glowcap', 'candle', 'salt'];
+    state.selected = 'salt';
+    Object.assign(state.flags, { askedBox: true, hasPin: true, magpieLetter: true, newtLetter: true, beetleLetter: true, beeLetter: true,
+      ciderGiven: true, snowdropGiven: true, beeWarm: true, padBridge: true, hasGlowcap: true, hasSpecs: true, moleSees: true, fallsSing: true });
+    state.pip = { x: 470, y: 508, face: 1 };
+    state.deeds = ['newtLetter', 'magpieLetter', 'ciderGiven', 'beetleLetter', 'snowdropGiven', 'beeLetter', 'beeWarm', 'moleSees', 'fallsSing'];
+    const mt = DIALOGUE.mole;
+    const mo = dialogueStep(mt, 'open', state);
+    state.dialogue = recall({ speaker: mt.speaker, tree: 'mole', node: 'open', text: mo.text, choices: mo.choices }, state);
+    state.forceHover = 'mole';
   } else if (name === 'hillroad') {
     // For checking only: the hill road, gate still frozen.
     state.scene = 'hillroad';
@@ -143,9 +172,13 @@ export function applyShot(state, name) {
     state.minutesLeft = 11;
     state.inventory = [];
     state.selected = null;
-    Object.assign(state.flags, { askedBox: true, hasKey: true, magpieLetter: true, beetleLetter: true, newtLetter: true, ciderGiven: true, snowdropGiven: true, scarfGiven: true, grandadAwake: true, snailFed: true, chestnutGiven: true, button1: true, button2: true, button3: true, parcelDelivered: true, doorOpen: true, boxOiled: true, boxTuned: true, boxPlaying: true,
+    Object.assign(state.flags, { moleSees: true, fallsSing: true, askedBox: true, hasKey: true, magpieLetter: true, beetleLetter: true, newtLetter: true, ciderGiven: true, snowdropGiven: true, scarfGiven: true, grandadAwake: true, snailFed: true, chestnutGiven: true, button1: true, button2: true, button3: true, parcelDelivered: true, doorOpen: true, boxOiled: true, boxTuned: true, boxPlaying: true,
       beeLetter: true, beeWarm: true, hazelLetter: true, bottleLetter: true, candleLit: true, hillPost: true, snowmanDone: true, feastHoney: true, walnutGiven: true, padBridge: true, gateOpen: true, storeLit: true });
     state.won = true;
+    // The last two things Pip did tonight: the candle up in the knothole,
+    // then the parcel opened at the box.
+    state.deeds = ['newtLetter', 'magpieLetter', 'ciderGiven', 'beetleLetter', 'snowdropGiven', 'beeLetter', 'beeWarm', 'moleSees', 'fallsSing',
+      'hillPost', 'snowmanDone', 'hazelLetter', 'walnutGiven', 'feastHoney', 'bottleLetter', 'grandadAwake', 'scarfGiven', 'snailFed', 'chestnutGiven', 'candleLit', 'parcelDelivered'];
     state.forceLabels = false;
     state.pip = { x: 480, y: 560, face: 1 };
     state.log.push({ text: 'The winter song plays!' });

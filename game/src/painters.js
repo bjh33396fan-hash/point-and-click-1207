@@ -1,11 +1,73 @@
-// ROLE: painting the places — one painter per scene (12: market, post office,
+// ROLE: painting the places — one painter per scene (13: market, post office,
 // willow, lily pond, Bee Tree, mill, loft, oak door, hill road, nut store,
-// hollow, crown), all hand-drawn from the
+// frozen falls, hollow, crown), all hand-drawn from the
 // scene's data row (sky, ground line) with the shared ink kit. Everything is
 // seeded, so the same state always paints the same picture.
 import { inkLine, inkShape, mulberry32, wash, glow, paperGrain } from './ink.js';
 import { PAL, W, SCENE_H } from './config.js';
 
+// A fixed 0..1 hash for texture details, so texture never draws from the
+// scene's seeded rnd() stream and the layout stays put.
+function hash(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+
+// Market floor: worn flagstones of a path through the moss, wood grain on
+// the stall counter, fallen leaves and tiny flowers.
+function marketTexture(ctx, scene) {
+  const y = scene.groundY;
+  ctx.save();
+  // Flagstone path in perspective, from the oak door side to Willow Stream.
+  for (let row = 0; row < 3; row++) {
+    const ry = y + 8 + row * 14, sh = 5 + row * 2;
+    for (let c = 0; c < 14; c++) {
+      const cx = 380 + c * (52 + row * 6) + (row % 2) * 24 + hash(row * 50 + c) * 8;
+      if (cx > 1110) break;
+      const sw = 20 + row * 4 + hash(c + row * 9) * 6;
+      ctx.beginPath(); ctx.ellipse(cx, ry, sw, sh, 0, 0, Math.PI * 2);
+      ctx.fillStyle = row === 0 ? '#8d8a7c' : '#7d7a6c'; ctx.fill();
+      ctx.strokeStyle = 'rgba(30,26,20,0.7)'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,250,230,0.22)';
+      ctx.beginPath(); ctx.ellipse(cx - sw * 0.25, ry - sh * 0.35, sw * 0.5, sh * 0.35, 0, 0, Math.PI * 2); ctx.fill();
+      if (hash(c * 3 + row) > 0.6) {
+        ctx.strokeStyle = 'rgba(30,26,20,0.5)'; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(cx - sw * 0.3, ry - 1); ctx.lineTo(cx + sw * 0.1, ry + sh * 0.5); ctx.stroke();
+      }
+    }
+  }
+  // Wood grain and plank seams on Bramble's counter.
+  ctx.strokeStyle = 'rgba(60,36,18,0.6)'; ctx.lineWidth = 1;
+  for (let g = 0; g < 4; g++) {
+    const gy2 = 446 + g * 6;
+    ctx.beginPath(); ctx.moveTo(124, gy2);
+    for (let gx = 124; gx <= 376; gx += 21) ctx.lineTo(gx, gy2 + Math.sin(gx * 0.08 + g) * 1.6);
+    ctx.stroke();
+  }
+  ctx.lineWidth = 1.6;
+  for (const sx of [186, 250, 314]) { ctx.beginPath(); ctx.moveTo(sx, 441); ctx.lineTo(sx, 469); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(60,36,18,0.7)';
+  for (const [kx, ky] of [[156, 455], [282, 450], [348, 461]]) { ctx.beginPath(); ctx.ellipse(kx, ky, 4, 2, 0, 0, Math.PI * 2); ctx.fill(); }
+  // Fallen autumn leaves and tiny white star-flowers along the moss.
+  for (let i = 0; i < 22; i++) {
+    const lx = 20 + hash(i * 7.3) * (W - 40), ly = y + 6 + hash(i * 3.1) * 36;
+    if (lx > 1100 && ly < y + 20) continue;
+    const a = hash(i * 9.9) * Math.PI;
+    ctx.save(); ctx.translate(lx, ly); ctx.rotate(a);
+    ctx.beginPath(); ctx.moveTo(-6, 0); ctx.quadraticCurveTo(0, -5, 6, 0); ctx.quadraticCurveTo(0, 5, -6, 0);
+    ctx.fillStyle = ['#c9622a', '#d99a2b', '#a8432a'][i % 3]; ctx.fill();
+    ctx.strokeStyle = 'rgba(40,20,10,0.7)'; ctx.lineWidth = 0.8; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.stroke();
+    ctx.restore();
+  }
+  for (let i = 0; i < 16; i++) {
+    const fx = 30 + hash(i * 5.7 + 2) * (W - 60), fy = y + 10 + hash(i * 2.3 + 1) * 34;
+    ctx.fillStyle = '#f6f1e0';
+    for (let p = 0; p < 5; p++) {
+      const pa = p * 1.2566;
+      ctx.beginPath(); ctx.arc(fx + Math.cos(pa) * 2.6, fy + Math.sin(pa) * 2.6, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#e8b83a'; ctx.beginPath(); ctx.arc(fx, fy, 1.4, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
 function sky(ctx, scene, rnd) {
   const s = scene.sky;
   const g = ctx.createLinearGradient(0, 0, 0, scene.groundY);
@@ -39,6 +101,36 @@ function farTrunks(ctx, scene, rnd) {
     const w = 70 + rnd() * 60;
     ctx.globalAlpha = 0.55;
     inkShape(ctx, [[x, 0], [x + w, 0], [x + w + 18, scene.groundY], [x - 18, scene.groundY]], rnd, '#3a2c3e', '#2b2132', 2, 1.5);
+    // Bark: long furrows down each trunk and a moonlit edge on one side.
+    ctx.strokeStyle = 'rgba(20,14,28,0.55)'; ctx.lineWidth = 1.5;
+    for (let b = 1; b < 5; b++) {
+      const bx = x + (w * b) / 5;
+      ctx.beginPath(); ctx.moveTo(bx, 0);
+      ctx.bezierCurveTo(bx + 6, scene.groundY * 0.3, bx - 6, scene.groundY * 0.65, bx + (b - 2.5) * 6, scene.groundY);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(190,170,220,0.35)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x + 3, 0); ctx.lineTo(x - 14, scene.groundY); ctx.stroke();
+    // Bark plates, knots and moss patches (hash-placed, no rnd(), so nothing shifts).
+    const gy = scene.groundY;
+    ctx.strokeStyle = 'rgba(20,14,28,0.5)'; ctx.lineWidth = 1.2;
+    for (let k = 0; k < 14; k++) {
+      const ty = (hash(i * 31 + k) * 0.92) * gy;
+      const tw = x + (w + 18 * (ty / gy) * 2) * (0.15 + hash(i * 17 + k) * 0.7) - 18 * (ty / gy);
+      ctx.beginPath(); ctx.moveTo(tw - 8, ty); ctx.quadraticCurveTo(tw, ty - 3, tw + 9, ty + 1); ctx.stroke();
+    }
+    for (let k = 0; k < 2; k++) {
+      const ky = gy * (0.3 + hash(i * 7 + k) * 0.45), kx = x + w * (0.3 + hash(i * 13 + k) * 0.4);
+      ctx.fillStyle = 'rgba(22,14,30,0.55)';
+      ctx.beginPath(); ctx.ellipse(kx, ky, 7, 11, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(190,170,220,0.3)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(kx, ky, 10, 15, 0, 0.9 * Math.PI, 1.6 * Math.PI); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(90,130,70,0.45)';
+    for (let k = 0; k < 5; k++) {
+      const my = gy - 20 - hash(i * 41 + k) * 90, mx = x - 10 + hash(i * 43 + k) * (w * 0.5);
+      ctx.beginPath(); ctx.ellipse(mx, my, 10 + hash(k + i) * 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.globalAlpha = 1;
   }
   // Fern fronds along the back of the floor.
@@ -82,6 +174,24 @@ function moss(ctx, scene, rnd) {
       ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.5; ctx.stroke();
     }
   }
+  // Depth on the moss: lighter where it meets the far row, darker towards us,
+  // and grass tufts along the edge (fixed spacing, no rnd(), so nothing shifts).
+  const dg = ctx.createLinearGradient(0, y, 0, SCENE_H);
+  dg.addColorStop(0, 'rgba(230,240,190,0.16)');
+  dg.addColorStop(0.5, 'rgba(0,0,0,0)');
+  dg.addColorStop(1, 'rgba(20,24,16,0.30)');
+  ctx.fillStyle = dg;
+  ctx.fillRect(0, y - 6, W, SCENE_H - y + 6);
+  ctx.save();
+  ctx.strokeStyle = '#4f6e3a'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  for (let gx = 12; gx < W; gx += 37) {
+    const gy = y + 4 + Math.sin(gx * 0.07) * 4;
+    const hh = 10 + (Math.sin(gx * 1.3) + 1) * 6;
+    for (const d of [-5, 0, 5]) {
+      ctx.beginPath(); ctx.moveTo(gx + d, gy); ctx.quadraticCurveTo(gx + d * 1.6, gy - hh * 0.6, gx + d * 2.4, gy - hh); ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 // A toadstool: stem + spotted cap. `house` adds a round glowing window + door.
@@ -119,6 +229,23 @@ function snail(ctx, x, y, rnd) {
 function toadstool(ctx, x, baseY, h, capW, rnd, opts = {}) {
   const capY = baseY - h;
   inkShape(ctx, [[x - capW * 0.16, baseY], [x + capW * 0.16, baseY], [x + capW * 0.12, capY + 10], [x - capW * 0.12, capY + 10]], rnd, PAL.stem, PAL.ink, 1.5, 2.5);
+  // The stem is round: light on the left, shadow on the right, darker under the cap.
+  {
+    const sg = ctx.createLinearGradient(x - capW * 0.16, 0, x + capW * 0.16, 0);
+    sg.addColorStop(0, 'rgba(255,248,230,0.25)');
+    sg.addColorStop(0.45, 'rgba(255,248,230,0)');
+    sg.addColorStop(1, 'rgba(60,36,40,0.32)');
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x - capW * 0.16, baseY); ctx.lineTo(x + capW * 0.16, baseY); ctx.lineTo(x + capW * 0.12, capY + 10); ctx.lineTo(x - capW * 0.12, capY + 10); ctx.closePath();
+    ctx.clip();
+    ctx.fillStyle = sg; ctx.fillRect(x - capW * 0.17, capY, capW * 0.34, h + 4);
+    const ug = ctx.createLinearGradient(0, capY + 10, 0, capY + 10 + h * 0.3);
+    ug.addColorStop(0, 'rgba(50,28,36,0.4)');
+    ug.addColorStop(1, 'rgba(50,28,36,0)');
+    ctx.fillStyle = ug; ctx.fillRect(x - capW * 0.17, capY + 10, capW * 0.34, h * 0.3);
+    ctx.restore();
+  }
   if (opts.house) {
     const ww = capW * 0.09;
     glow(ctx, x, capY + h * 0.4, ww * 3, PAL.glowWarm, 0.5);
@@ -137,10 +264,31 @@ function toadstool(ctx, x, baseY, h, capW, rnd, opts = {}) {
   ctx.closePath();
   ctx.fillStyle = opts.cap || PAL.capRed; ctx.fill();
   ctx.strokeStyle = PAL.ink; ctx.lineWidth = 3; ctx.stroke();
-  // Shade on the cap's lower half.
+  // Shade on the cap's lower half, a soft dome highlight up top-left, and a
+  // dark rim where the cap curls under (no rnd() here, so layouts stay put).
   ctx.save(); ctx.clip();
   ctx.fillStyle = opts.capDark || PAL.capDark; ctx.globalAlpha = 0.5;
   ctx.fillRect(x - capW / 2, capY - capW * 0.08, capW, capW * 0.2);
+  ctx.globalAlpha = 1;
+  const hi = ctx.createRadialGradient(x - capW * 0.16, capY - capW * 0.3, 2, x - capW * 0.16, capY - capW * 0.3, capW * 0.42);
+  hi.addColorStop(0, 'rgba(255,240,215,0.42)');
+  hi.addColorStop(1, 'rgba(255,240,215,0)');
+  ctx.fillStyle = hi;
+  ctx.fillRect(x - capW / 2, capY - capW * 0.5, capW, capW * 0.6);
+  const rim = ctx.createLinearGradient(x - capW / 2, 0, x + capW / 2, 0);
+  rim.addColorStop(0, 'rgba(30,14,30,0)');
+  rim.addColorStop(0.7, 'rgba(30,14,30,0.08)');
+  rim.addColorStop(1, 'rgba(30,14,30,0.34)');
+  ctx.fillStyle = rim;
+  ctx.fillRect(x - capW / 2, capY - capW * 0.5, capW, capW * 0.6);
+  ctx.restore();
+  // Gills: fine ink lines fanning under the cap's edge.
+  ctx.save();
+  ctx.strokeStyle = 'rgba(43,33,34,0.35)'; ctx.lineWidth = 1.2;
+  for (let g = -6; g <= 6; g++) {
+    const gx = x + g * capW * 0.07;
+    ctx.beginPath(); ctx.moveTo(gx, capY + 6 + Math.abs(g) * 0.6); ctx.lineTo(x + g * capW * 0.045, capY + 13); ctx.stroke();
+  }
   ctx.restore();
   // White spots.
   ctx.fillStyle = '#fbf3e0';
@@ -268,6 +416,7 @@ function paintMarket(ctx, scene, state, rnd) {
   inkShape(ctx, [[150, 250], [350, 250], [350, 282], [150, 282]], rnd, '#f1e2bd', PAL.ink, 1, 2.5);
   ctx.fillStyle = PAL.ink; ctx.font = 'bold 15px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('BRAMBLE · HAZEL OIL', 250, 267);
+  marketTexture(ctx, scene);
   bunting(ctx, 380, 200, 680, 250, rnd);
   bunting(ctx, 680, 250, 1080, 190, rnd);
   // Shop signs on the two back toadstools, so the market reads as a market.
@@ -1060,6 +1209,7 @@ export function paintScene(ctx, scene, state) {
   if (scene.id === 'beetree') paintBeeTree(ctx, scene, state, rnd);
   if (scene.id === 'hillroad') paintHillRoad(ctx, scene, state, rnd);
   if (scene.id === 'nutstore') paintNutStore(ctx, scene, state, rnd);
+  if (scene.id === 'falls') paintFalls(ctx, scene, state, rnd);
   lostButtons(ctx, scene, state);
   paperGrain(ctx, W, SCENE_H, mulberry32(99));
 }
@@ -1826,4 +1976,194 @@ function nutStoreDetail(ctx, scene, state, rnd) {
   // Nut shells scattered on the floor.
   ctx.fillStyle = '#a8743f'; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1;
   for (let i = 0; i < 18; i++) { ctx.beginPath(); ctx.ellipse(220 + rnd() * 980, 590 + rnd() * 40, 6, 4, rnd() * 3, 0, Math.PI); ctx.fill(); ctx.stroke(); }
+}
+
+// The Frozen Falls, past the end of the Hill Road: a waterfall frozen solid
+// between two blue cliffs, its pool iced over, Tumble the mole's molehill
+// door and ice sledge on the right, and a snowbank on the left where his
+// spectacles glint. Once Pip hangs the ice chime, the falls glow and ring.
+// Frozen Falls textures: layered rock strata clipped to each cliff, with
+// lit ledges, snow on the ledges and a shaded far side.
+function fallsRock(ctx, scene, poly, side) {
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(poly[0][0], poly[0][1]);
+  for (const [px, py] of poly.slice(1)) ctx.lineTo(px, py);
+  ctx.closePath(); ctx.clip();
+  const xs = poly.map(p => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs);
+  // Side shading: the face towards the falls catches the moon on its edge.
+  const sg = ctx.createLinearGradient(x0, 0, x1, 0);
+  if (side === 0) { sg.addColorStop(0, 'rgba(14,18,40,0.45)'); sg.addColorStop(0.7, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(200,220,255,0.18)'); }
+  else { sg.addColorStop(0, 'rgba(200,220,255,0.18)'); sg.addColorStop(0.3, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(14,18,40,0.45)'); }
+  ctx.fillStyle = sg; ctx.fillRect(x0, 0, x1 - x0, scene.groundY);
+  // Strata: tilted bands of alternating tone, each with a dark seam and a lit lip.
+  for (let b = 0; b < 12; b++) {
+    const by = 80 + b * 34 + hash(b + side * 20) * 10, tilt = side ? -0.06 : 0.07;
+    ctx.fillStyle = b % 2 ? 'rgba(90,104,140,0.22)' : 'rgba(30,36,64,0.18)';
+    ctx.beginPath();
+    ctx.moveTo(x0, by); ctx.lineTo(x1, by + (x1 - x0) * tilt);
+    ctx.lineTo(x1, by + 16 + (x1 - x0) * tilt); ctx.lineTo(x0, by + 16); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(20,24,44,0.55)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(x0, by); ctx.lineTo(x1, by + (x1 - x0) * tilt); ctx.stroke();
+    ctx.strokeStyle = 'rgba(210,225,255,0.28)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x0, by + 2); ctx.lineTo(x1, by + 2 + (x1 - x0) * tilt); ctx.stroke();
+  }
+  // Vertical joints and cracks.
+  ctx.strokeStyle = 'rgba(20,24,44,0.5)'; ctx.lineWidth = 1.2;
+  for (let k = 0; k < 16; k++) {
+    const jx = x0 + hash(k * 3 + side * 50) * (x1 - x0), jy = 90 + hash(k * 7 + side) * (scene.groundY - 130);
+    ctx.beginPath(); ctx.moveTo(jx, jy); ctx.lineTo(jx + 3, jy + 14); ctx.lineTo(jx - 2, jy + 28); ctx.stroke();
+  }
+  // Snow resting on a few ledges.
+  ctx.fillStyle = 'rgba(244,248,255,0.9)';
+  for (let k = 0; k < 5; k++) {
+    const lx = x0 + 20 + hash(k * 11 + side * 30) * (x1 - x0 - 40), ly = 150 + k * 62 + hash(k + side * 9) * 20;
+    ctx.beginPath(); ctx.ellipse(lx, ly, 18 + hash(k * 5) * 14, 3.5, side ? -0.06 : 0.07, Math.PI, 0); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// Snow sparkle and drift shadows on the ground; the iced pool with depth,
+// cracks and frost rings.
+function fallsSnowAndIce(ctx, scene) {
+  const y = scene.groundY;
+  ctx.save();
+  // Blue drift shadows rolling across the snow.
+  ctx.strokeStyle = 'rgba(120,140,200,0.35)'; ctx.lineWidth = 2;
+  for (let k = 0; k < 9; k++) {
+    const dx = hash(k * 4.1) * W, dy = y + 10 + hash(k * 2.7) * 36;
+    ctx.beginPath(); ctx.moveTo(dx - 50, dy); ctx.quadraticCurveTo(dx, dy - 8, dx + 50, dy); ctx.stroke();
+  }
+  // Sparkles.
+  for (let k = 0; k < 60; k++) {
+    const sx = hash(k * 1.7 + 3) * W, sy = y + 4 + hash(k * 2.9 + 1) * (SCENE_H - y);
+    ctx.fillStyle = k % 4 ? 'rgba(255,255,255,0.9)' : 'rgba(190,230,255,0.95)';
+    ctx.fillRect(sx, sy, 1.6, 1.6);
+    if (k % 9 === 0) { ctx.fillRect(sx - 3, sy + 0.3, 7.6, 1); ctx.fillRect(sx + 0.3, sy - 3, 1, 7.6); }
+  }
+  // Pip's footprints in from the hill road.
+  ctx.fillStyle = 'rgba(110,130,190,0.45)';
+  for (let k = 0; k < 6; k++) {
+    const fx = 110 + k * 44, fy = y + 20 + (k % 2) * 8;
+    ctx.beginPath(); ctx.ellipse(fx, fy, 5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // The iced pool: deep blue towards the middle, with cracks and frost rings.
+  const pg = ctx.createRadialGradient(650, 528, 20, 650, 528, 260);
+  pg.addColorStop(0, '#6f9fc8'); pg.addColorStop(0.7, '#a9cde4'); pg.addColorStop(1, '#d4e8f4');
+  ctx.beginPath(); ctx.ellipse(650, 528, 260, 40, 0, 0, Math.PI * 2);
+  ctx.fillStyle = pg; ctx.fill(); ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.save(); ctx.clip();
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.1;
+  for (let k = 0; k < 7; k++) {
+    const cx = 450 + hash(k * 6.1) * 400, cy = 500 + hash(k * 3.3) * 50;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 24, cy + 6); ctx.lineTo(cx + 40, cy + 2); ctx.moveTo(cx + 24, cy + 6); ctx.lineTo(cx + 30, cy + 16); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.restore();
+}
+
+function paintFalls(ctx, scene, state, rnd) {
+  sky(ctx, scene, rnd);
+  const f = state.flags;
+  // Far snowy pines.
+  for (const [x, y, s] of [[60, 330, 1], [170, 350, 0.7], [1180, 300, 0.9], [1250, 330, 0.6]]) {
+    for (let k = 0; k < 3; k++) {
+      const w = (34 - k * 9) * s, top = y - (40 + k * 26) * s, base = y - k * 26 * s;
+      inkShape(ctx, [[x - w, base], [x + w, base], [x, top]], rnd, '#34505a', PAL.ink, 0.6, 2);
+      ctx.fillStyle = PAL.snow; ctx.beginPath(); ctx.ellipse(x, base - 4 * s, w * 0.7, 4 * s, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // The two cliffs framing the falls.
+  inkShape(ctx, [[250, scene.groundY], [300, 220], [380, 120], [470, 60], [560, 70], [580, scene.groundY]], rnd, '#4a5878', PAL.ink, 3, 3);
+  inkShape(ctx, [[800, scene.groundY], [810, 60], [900, 50], [980, 140], [1050, 260], [1090, scene.groundY]], rnd, '#465474', PAL.ink, 3, 3);
+  ctx.strokeStyle = 'rgba(30,36,60,0.5)'; ctx.lineWidth = 2;
+  for (let i = 0; i < 9; i++) {
+    const x = 320 + rnd() * 220, y = 120 + rnd() * 320;
+    inkLine(ctx, [[x, y], [x + 20 + rnd() * 20, y + 10]], rnd, 0.6);
+    const x2 = 830 + rnd() * 200, y2 = 120 + rnd() * 320;
+    inkLine(ctx, [[x2, y2], [x2 + 20 + rnd() * 20, y2 + 12]], rnd, 0.6);
+  }
+  // Rock strata, ledges and light on both cliffs (hash-placed, no rnd()).
+  fallsRock(ctx, scene, [[250, scene.groundY], [300, 220], [380, 120], [470, 60], [560, 70], [580, scene.groundY]], 0);
+  fallsRock(ctx, scene, [[800, scene.groundY], [810, 60], [900, 50], [980, 140], [1050, 260], [1090, scene.groundY]], 1);
+  // Snow caps on the cliff tops.
+  ctx.fillStyle = PAL.snow;
+  ctx.beginPath(); ctx.ellipse(470, 66, 60, 12, -0.1, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(900, 56, 70, 12, 0.05, 0, Math.PI * 2); ctx.fill();
+  // The frozen waterfall: pale blue columns, white highlights, a glow once it rings.
+  if (f.fallsSing) glow(ctx, 690, 270, 260, '#bfe6ff', 0.7);
+  for (let i = 0; i < 9; i++) {
+    const x0 = 572 + i * 26, top = 70 + rnd() * 16;
+    inkShape(ctx, [[x0, top], [x0 + 26, top + 4], [x0 + 24 + rnd() * 4, 470], [x0 - 2, 470]], rnd,
+      i % 2 ? '#bcdcf0' : '#d6ecf8', 'rgba(43,33,34,0.55)', 1.2, 1.6);
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3;
+    inkLine(ctx, [[x0 + 8, top + 30 + rnd() * 40], [x0 + 10, top + 180 + rnd() * 120]], rnd, 0.8);
+  }
+  // Ice depth: blue shadow down each column's right edge, frozen bubbles, a frost rim.
+  for (let i = 0; i < 9; i++) {
+    const x0 = 572 + i * 26;
+    const ig = ctx.createLinearGradient(x0, 0, x0 + 26, 0);
+    ig.addColorStop(0, 'rgba(255,255,255,0.12)'); ig.addColorStop(0.7, 'rgba(0,0,0,0)'); ig.addColorStop(1, 'rgba(60,100,160,0.32)');
+    ctx.fillStyle = ig; ctx.fillRect(x0 + 1, 96, 24, 372);
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1;
+    for (let k = 0; k < 4; k++) {
+      const bx = x0 + 6 + hash(i * 9 + k) * 14, by = 130 + hash(i * 5 + k * 2) * 300;
+      ctx.beginPath(); ctx.arc(bx, by, 1.6 + hash(k + i) * 2, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+  ctx.fillStyle = 'rgba(244,250,255,0.85)';
+  ctx.beginPath(); ctx.ellipse(690, 456, 130, 14, 0, 0, Math.PI * 2); ctx.fill();
+  // Icicles fringing the lip of the falls and the left cliff.
+  ctx.fillStyle = 'rgba(214,236,248,0.95)'; ctx.strokeStyle = 'rgba(43,33,34,0.5)'; ctx.lineWidth = 1.2;
+  for (let i = 0; i < 16; i++) {
+    const ix = 340 + i * 14, iy = 130 + Math.sin(i) * 14;
+    ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(ix + 8, iy); ctx.lineTo(ix + 4, iy + 24 + rnd() * 30); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  // The iced pool and its snowy rim.
+  ctx.fillStyle = PAL.snow;
+  ctx.beginPath(); ctx.moveTo(0, scene.groundY);
+  for (let x = 0; x <= W; x += 64) ctx.lineTo(x, scene.groundY + (rnd() - 0.5) * 10);
+  ctx.lineTo(W, SCENE_H); ctx.lineTo(0, SCENE_H); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5; ctx.stroke();
+  wash(ctx, 0, scene.groundY, W, SCENE_H - scene.groundY, '#b9c4e0', rnd, 12, 0.35);
+  fallsSnowAndIce(ctx, scene);
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2;
+  for (const [x, y, r] of [[560, 524, 60], [700, 534, 80], [640, 518, 40]]) { ctx.beginPath(); ctx.arc(x, y, r, 0.1 * Math.PI, 0.45 * Math.PI); ctx.stroke(); }
+  // The snowbank on the left, with the spectacles glinting until Pip takes them.
+  ctx.fillStyle = PAL.snow; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.ellipse(190, 492, 100, 36, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
+  if (!f.hasSpecs && !f.moleSees) {
+    ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 2.4;
+    for (const ex of [184, 204]) { ctx.beginPath(); ctx.arc(ex, 474, 7, 0, Math.PI * 2); ctx.stroke(); }
+    inkLine(ctx, [[191, 474], [197, 474]], rnd, 0.1);
+    glow(ctx, 194, 472, 26, '#fff0b8', 0.6);
+  }
+  // Tumble's molehill door, a lamp beside it.
+  inkShape(ctx, [[1090, 500], [1120, 420], [1180, 392], [1240, 420], [1270, 500]], rnd, '#6b4a32', PAL.ink, 2, 2.5);
+  ctx.fillStyle = PAL.snow; ctx.beginPath(); ctx.ellipse(1180, 400, 56, 12, 0, 0, Math.PI * 2); ctx.fill();
+  inkShape(ctx, [[1152, 500], [1152, 452], [1180, 436], [1208, 452], [1208, 500]], rnd, '#a8743f', PAL.ink, 0.5, 2.5);
+  ctx.fillStyle = '#e3b341'; ctx.beginPath(); ctx.arc(1196, 474, 4, 0, Math.PI * 2); ctx.fill();
+  glow(ctx, 1110, 436, 40, PAL.glowWarm, 0.7);
+  inkShape(ctx, [[1100, 426], [1120, 426], [1124, 452], [1096, 452]], rnd, '#ffe7a0', PAL.ink, 0.3, 2);
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 3; inkLine(ctx, [[1110, 452], [1110, 500]], rnd, 0.1);
+  hangSign(ctx, 1180, 360, 'T. MOLE · ICE', '#e7d6b0', rnd);
+  // The ice sledge, stacked with cut blocks.
+  inkShape(ctx, [[960, 540], [1080, 540], [1072, 522], [968, 522]], rnd, PAL.accent, PAL.ink, 0.4, 2.5);
+  ctx.strokeStyle = PAL.ink; ctx.lineWidth = 3;
+  inkLine(ctx, [[950, 556], [1090, 556], [1102, 544]], rnd, 0.3);
+  for (const [bx, by] of [[972, 492], [1012, 492], [1052, 492], [992, 462], [1032, 462]]) {
+    inkShape(ctx, [[bx, by], [bx + 36, by], [bx + 36, by + 30], [bx, by + 30]], rnd, '#cfe8f6', 'rgba(43,33,34,0.7)', 0.4, 1.8);
+  }
+  // The ice chime, hung on the falls, and the notes it rings.
+  if (f.fallsSing) {
+    ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.5;
+    inkLine(ctx, [[660, 150], [720, 150]], rnd, 0.1);
+    for (let i = 0; i < 5; i++) {
+      const cx = 664 + i * 13;
+      inkLine(ctx, [[cx, 150], [cx, 162]], rnd, 0.1);
+      inkShape(ctx, [[cx - 3, 162], [cx + 3, 162], [cx + 2, 200 + i * 6], [cx - 2, 200 + i * 6]], rnd, '#e8f6ff', PAL.ink, 0.1, 1.2);
+    }
+    ctx.fillStyle = '#fff3d6'; ctx.font = 'bold 26px Georgia, serif'; ctx.textAlign = 'center';
+    for (const [nx, ny] of [[600, 140], [780, 120], [620, 260], [770, 230]]) ctx.fillText('♪', nx, ny);
+  }
+  earlyFlakes(ctx, rnd, 80);
 }

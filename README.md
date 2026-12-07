@@ -13,17 +13,20 @@ parcel in the Acorn Post box goes to the Old Oak itself. Across the Lily Pond
 Queen Clover the bee pays in beeswax, up the hill road Hazel the squirrel in
 walnuts, and a letter in a bottle fished from the pond is for Grandad Newt.
 Kindnesses, secrets and errands along the way decide which of seven endings
-Pip gets. And the wood remembers what Pip does: ask Bramble the toad
-about the box and he says where the key is hidden; try the oak door first and
-he teases Pip for it later. Puzzles are solved from the story, not by
+Pip gets. And the wood remembers what Pip does: help someone, or a friend of
+theirs, and the next time Pip calls they say what they remember — 25
+remembered lines across all ten characters, each marked with a gold
+"remembers…" tag — while the satchel strip keeps the wood's list of Pip's
+deeds. Puzzles are solved from the story, not by
 combining everything with everything.
 
-- **12 hand-drawn scenes** — the Toadstool Market, the Acorn Post Office, the Willow Stream, the Lily Pond, the Bee Tree, inside Newt's Mill, the Mill Loft, the Old Oak Door, the Hill Road, Hazel's Nut Store, inside the Oak Hollow, up in the Oak Crown — painted in ink, wash and paper grain, all drawn in code
-- **94 hotspots** that look usable: talk, look, take and use, each with its own line
-- **30 puzzles**, counted from the data: every item use that changes the story, every step gated behind what someone told Pip, and the button hunt — pole the drifting lily pads into a bridge, salt the frozen gate, light Hazel's dark store, frank the hill-road postbox
+- **The wood remembers** — 25 remembered lines (Bramble remembers that Pip put the magpie's post first, Queen Clover that Pip poled over the lily pads, Tumble that Pip found his spectacles) and a running list of 21 deeds in the satchel strip
+- **13 hand-drawn scenes** — the Toadstool Market, the Acorn Post Office, the Willow Stream, the Lily Pond, the Bee Tree, inside Newt's Mill, the Mill Loft, the Old Oak Door, the Hill Road, Hazel's Nut Store, the Frozen Falls, inside the Oak Hollow, up in the Oak Crown — painted in ink, wash and paper grain, all drawn in code; each place has its own key light (lantern, candle, moon) that warms one side of every character, rims their edge in light and sets a soft shadow at their feet
+- **101 hotspots** that look usable: talk, look, take and use, each with its own line
+- **32 puzzles**, counted from the data: every item use that changes the story, every step gated behind what someone told Pip, and the button hunt — pole the drifting lily pads into a bridge, salt the frozen gate, light Hazel's dark store, frank the hill-road postbox, find Tumble's spectacles and ring the Frozen Falls
 - **3 lost buttons** — Mr Beetle's brass waistcoat buttons, one glinting somewhere in the market, the mill and the Oak Crown; the ending card counts them
-- **9 characters who answer** — Bramble the toad, the magpie on the signpost, Mrs Beetle in her burrow, Newt the miller, Grandad Newt asleep in the mill loft, Hoot the owl, Sheldon the lantern snail, Queen Clover the bee and Hazel the squirrel; Bramble's lines change with what Pip did
-- **26 items, 74 combinations** — five letters, a letter in a bottle and the Oak parcel to deliver, hazel oil, a silver pin, a button key, an old crank, a cider cup, a snowdrop, a red scarf, a honey cake, a roast chestnut, nettle tea, tiny mittens, a snow stamp, road salt, rowan berries, a hollow reed, a glowcap, a wax candle, a honey pot, a walnut; every right use is a story answer, every wrong one gets a reply
+- **10 characters who answer** — Bramble the toad, the magpie on the signpost, Mrs Beetle in her burrow, Newt the miller, Grandad Newt asleep in the mill loft, Hoot the owl, Sheldon the lantern snail, Queen Clover the bee, Hazel the squirrel and Tumble the mole, the wood's ice-cutter
+- **28 items, 78 combinations** — five letters, a letter in a bottle and the Oak parcel to deliver, hazel oil, a silver pin, a button key, an old crank, a cider cup, a snowdrop, a red scarf, a honey cake, a roast chestnut, nettle tea, tiny mittens, a snow stamp, road salt, rowan berries, a hollow reed, a glowcap, a wax candle, a honey pot, a walnut, round spectacles and an ice chime; every right use is a story answer, every wrong one gets a reply
 - **Five kindnesses** — cider for Bramble, a snowdrop for Mrs Beetle, Hoot's lost scarf, nettle tea from the tea room to wake Grandad Newt, who has slept through ninety first snows, and Queen Clover's lost mittens from the post office
 - **Three secrets** — feed Sheldon the snail a honey cake from the bakery and his cousins light the hollow stairs; take a chestnut from the mill stove to warm Bramble's cold paws; set Queen Clover's candle in the Oak's knot-hole
 - **Four errands** — frank the hill-road postbox with the snowflake stamp, give the snow-mouse rowan-berry eyes, carry Queen Clover's honey to the bakery, and bring Mrs Beetle a walnut for winter

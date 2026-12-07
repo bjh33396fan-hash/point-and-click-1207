@@ -7,19 +7,23 @@ import { ITEMS, slotRect, drawItemIcon, SATCHEL_SLOTS, ITEM_ORDER } from './item
 import { SCENE_COUNT } from './scenes.js';
 // People who answer Pip, each with a dialogue tree: Bramble, the magpie, Newt,
 // Mrs Beetle, Hoot the owl, Sheldon the lantern snail, Grandad Newt, Queen
-// Clover the bee and Hazel the squirrel. Endings: the table ENDINGS below
+// Clover the bee, Hazel the squirrel and Tumble the mole. Endings: the table ENDINGS below
 // (six ways the song can play) plus the snow coming first.
-const CHARACTER_COUNT = 9;
+const CHARACTER_COUNT = 10;
 // Puzzles, counted from the data: every item use that changes the story
 // (COMBOS rows that set flags), every action gated behind what someone told
 // Pip (lockedWhen), and the button hunt.
 const PUZZLE_COUNT = COMBOS.filter((c) => c.set && Object.keys(c.set).length).length
   + HOTSPOTS.filter((h) => h.lockedWhen).length + 1;
+// The whole game's size, counted from the tables above: places, puzzles,
+// items, people and endings (the top bar shows places and endings).
+export const SCOPE = () => ({ places: SCENE_COUNT, puzzles: PUZZLE_COUNT, items: ITEM_ORDER.length, characters: CHARACTER_COUNT, endings: ENDINGS.length + 1 });
 import { COMBOS } from './combos.js';
 import { HOTSPOTS } from './hotspots.js';
 import { drawSnail } from './painters.js';
+import { DEEDS, deedText } from './memories.js';
 import { sparkle, mulberry32 } from './ink.js';
-import { drawToad, drawMagpie, drawNewt, drawBeetle, drawOwl, drawGrandad, drawSquirrel, drawBee } from './characters.js';
+import { drawToad, drawMagpie, drawNewt, drawBeetle, drawOwl, drawGrandad, drawSquirrel, drawBee, drawMole } from './characters.js';
 
 // The round's tallies, shared by the goal chip and the win card.
 export function tally(f) {
@@ -62,13 +66,30 @@ const PORTRAITS = {
   grandad: (ctx, cx, cy) => drawGrandad(ctx, cx - 4, cy + 80, 0.55, false),
   hazel: (ctx, cx, cy) => drawSquirrel(ctx, cx - 6, cy + 74, 0.62),
   bee: (ctx, cx, cy) => drawBee(ctx, cx, cy + 70, 0.58, false),
+  mole: (ctx, cx, cy) => drawMole(ctx, cx - 4, cy + 84, 0.58, true),
 };
 
+// Every panel the same way: a soft drop shadow, the paper fill with a faint
+// top-lit gradient, an ink edge, and a thin gold line just inside it.
 function panel(ctx, x, y, w, h, r = 10, fill = PAL.uiPanel) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(20,10,24,0.45)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
   ctx.fillStyle = fill;
   ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();
+  ctx.restore();
+  ctx.save();
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, 'rgba(255,255,255,0.18)');
+  g.addColorStop(1, 'rgba(120,80,40,0.10)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();
+  ctx.restore();
   ctx.strokeStyle = PAL.uiEdge; ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.stroke();
+  if (h > 20 && w > 20) {
+    ctx.strokeStyle = 'rgba(196,150,60,0.7)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(x + 4, y + 4, w - 8, h - 8, Math.max(2, r - 4)); ctx.stroke();
+  }
 }
 
 // Top corners only: the game's name + place on the left, the snow clock right.
@@ -85,9 +106,9 @@ export function drawTopBar(ctx, state, scene) {
   panel(ctx, W - cw - 46, 12, cw + 32, 40, 20, state.minutesLeft <= 15 ? '#ffe0c8' : 'rgba(248,239,218,0.94)');
   ctx.fillStyle = state.minutesLeft <= 15 ? PAL.accent : PAL.ink;
   ctx.fillText(clock, W - cw - 30, 33);
-  // Centre: the size of the whole game, counted from the data tables.
-  ctx.font = 'bold 13px Georgia, serif';
-  const scope = `${SCENE_COUNT} PLACES  ·  ${PUZZLE_COUNT} PUZZLES  ·  ${ITEM_ORDER.length} ITEMS  ·  ${CHARACTER_COUNT} CHARACTERS  ·  ${ENDING_COUNT} ENDINGS`;
+  // Centre: the story's hook, with the two numbers that matter most.
+  ctx.font = 'italic bold 14px Georgia, serif';
+  const scope = `The wood remembers what you do  ·  ${SCENE_COUNT} places  ·  ${ENDING_COUNT} endings`;
   const sw = ctx.measureText(scope).width;
   const left = 14 + tw + 32, right = W - cw - 46;
   const sx = (left + right) / 2 - sw / 2 - 14;
@@ -99,7 +120,7 @@ export function drawTopBar(ctx, state, scene) {
   }
   // Under the title: tonight's goal and how the round is going.
   const t = tally(state.flags);
-  const goal = `GOAL: wake the Old Oak’s music box   ·   Post ${t.post}/${POST_TOTAL}   ·   Kind deeds ${t.kind}/${KIND_TOTAL}`;
+  const goal = `GOAL: wake the Old Oak’s music box   ·   Post ${t.post}/${POST_TOTAL}   ·   Kindnesses ${t.kind}/${KIND_TOTAL}`;
   ctx.font = 'bold 14px Georgia, serif';
   const gw = ctx.measureText(goal).width;
   panel(ctx, 14, 58, gw + 28, 28, 14, 'rgba(248,239,218,0.9)');
@@ -111,8 +132,17 @@ export function drawTopBar(ctx, state, scene) {
 // The satchel strip: every carried item in a slot, the selected one raised.
 // The right side carries the latest discovery and the selected item's blurb.
 export function drawInventory(ctx, state) {
-  ctx.fillStyle = '#3a2a24';
+  // A dark leather strip, lit from above, with a gold stitched seam on top.
+  const strip = ctx.createLinearGradient(0, SCENE_H, 0, SCENE_H + HUD_H);
+  strip.addColorStop(0, '#4a352c');
+  strip.addColorStop(1, '#2c1f1a');
+  ctx.fillStyle = strip;
   ctx.fillRect(0, SCENE_H, W, HUD_H);
+  ctx.fillStyle = '#c4963c'; ctx.fillRect(0, SCENE_H, W, 2);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(232,200,120,0.45)'; ctx.lineWidth = 1; ctx.setLineDash([6, 5]);
+  ctx.beginPath(); ctx.moveTo(0, SCENE_H + 6); ctx.lineTo(W, SCENE_H + 6); ctx.stroke();
+  ctx.restore();
   ctx.fillStyle = '#e8d6b0'; ctx.font = 'bold 13px Georgia, serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   const inv = state.inventory;
   for (let i = 0; i < Math.max(inv.length, SATCHEL_SLOTS); i++) {
@@ -121,10 +151,21 @@ export function drawInventory(ctx, state) {
     const selected = held && state.selected === held;
     ctx.save();
     if (selected) ctx.translate(0, -4);
-    ctx.fillStyle = selected ? '#ffe9a8' : held ? '#f1e3c4' : 'rgba(241,227,196,0.25)';
+    if (held) { ctx.shadowColor = selected ? 'rgba(255,198,90,0.75)' : 'rgba(0,0,0,0.45)'; ctx.shadowBlur = selected ? 14 : 5; ctx.shadowOffsetY = selected ? 0 : 2; }
+    ctx.fillStyle = selected ? '#ffe9a8' : held ? '#f1e3c4' : 'rgba(18,10,8,0.35)';
     ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 8); ctx.fill();
-    ctx.strokeStyle = selected ? PAL.accent : '#e8d6b0';
-    ctx.lineWidth = selected ? 3.5 : 2;
+    ctx.shadowColor = 'transparent';
+    if (held) {
+      // Raised tile: light on the top edge, a darker lip at the bottom.
+      const t = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
+      t.addColorStop(0, 'rgba(255,255,255,0.35)');
+      t.addColorStop(0.5, 'rgba(255,255,255,0)');
+      t.addColorStop(1, 'rgba(110,70,30,0.22)');
+      ctx.fillStyle = t;
+      ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 8); ctx.fill();
+    }
+    ctx.strokeStyle = selected ? PAL.accent : held ? '#c4963c' : 'rgba(232,214,176,0.35)';
+    ctx.lineWidth = selected ? 3.5 : held ? 2 : 1.5;
     ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 8); ctx.stroke();
     if (held) {
       drawItemIcon(ctx, held, r.x + r.w / 2, r.y + 23, 0.92);
@@ -134,18 +175,20 @@ export function drawInventory(ctx, state) {
     }
     ctx.restore();
   }
-  const last = state.log[state.log.length - 1];
+  // Right of the satchel: what the wood remembers — the deed count and the
+  // two most recent deeds, newest first; the selected item's blurb below.
+  const deeds = state.deeds || [];
+  const rx = W - 26, rw = W - 806;
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-  if (last) {
-    ctx.fillStyle = '#ffe9a8'; ctx.font = 'italic 16px Georgia, serif';
-    ctx.fillText(`✓ ${last.text}`, W - 26, SCENE_H + 30, W - 806);
+  ctx.fillStyle = '#f6d77a'; ctx.font = 'bold 14px Georgia, serif';
+  ctx.fillText(`THE WOOD REMEMBERS  ·  ${deeds.length} OF ${DEEDS.length} DEEDS`, rx, SCENE_H + 17, rw);
+  ctx.fillStyle = '#ffe9a8'; ctx.font = 'italic 15px Georgia, serif';
+  const recent = deeds.slice(-2).reverse();
+  recent.forEach((f, i) => ctx.fillText(`✓ ${deedText(f)}`, rx, SCENE_H + 40 + i * 20, rw));
+  if (!recent.length) {
+    ctx.fillStyle = '#e8d6b0'; ctx.font = '14px Georgia, serif';
+    ctx.fillText(state.selected ? `${ITEMS[state.selected].name}: ${ITEMS[state.selected].blurb}` : 'Pick an item, then click where to use it', rx, SCENE_H + 46, rw);
   }
-  ctx.fillStyle = '#e8d6b0'; ctx.font = '14px Georgia, serif';
-  const hint = state.selected
-    ? `${ITEMS[state.selected].name}: ${ITEMS[state.selected].blurb}`
-    : state.won ? 'Satchel empty — the night’s round is done.'
-    : 'Pick an item, then click where to use it';
-  ctx.fillText(hint, W - 26, SCENE_H + 58, W - 806);
 }
 
 // Hotspot markers: a small gold sparkle on the thing plus a name tag, the
@@ -215,6 +258,20 @@ export function drawDialogue(ctx, state) {
   ctx.fillStyle = PAL.accent; ctx.font = 'bold 16px Georgia, serif';
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.fillText(d.speaker.toUpperCase(), tx, b.y + 18);
+  if (d.recall) {
+    // The wood remembers: a gold tag saying what this friend remembers.
+    const nameW = ctx.measureText(d.speaker.toUpperCase()).width;
+    ctx.font = 'italic bold 14px Georgia, serif';
+    const tag = `✦ ${d.recall}`;
+    const tw = ctx.measureText(tag).width + 24;
+    const rx = tx + nameW + 14;
+    ctx.fillStyle = '#f6d77a';
+    ctx.beginPath(); ctx.roundRect(rx, b.y + 6, tw, 24, 12); ctx.fill();
+    ctx.strokeStyle = '#b07d1e'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(rx, b.y + 6, tw, 24, 12); ctx.stroke();
+    ctx.fillStyle = '#5a3a0e';
+    ctx.fillText(tag, rx + 12, b.y + 19);
+  }
   ctx.fillStyle = PAL.ink; ctx.font = '18px Georgia, serif';
   wrapText(ctx, d.text, tx, b.y + 42, b.w - DLG.textX - 22, 22, 2);
   d.choices.forEach((c, i) => {

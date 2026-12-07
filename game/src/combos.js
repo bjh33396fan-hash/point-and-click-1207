@@ -1,4 +1,4 @@
-// ROLE: what happens when you use an item on a hotspot — the puzzle answers (74 combos).
+// ROLE: what happens when you use an item on a hotspot — the puzzle answers (78 combos).
 // Puzzles are solved from the story, not by combining everything with everything:
 // each combo names its own result, and a wrong pair answers with a story line
 // instead of a generic "that doesn't work".
@@ -405,6 +405,24 @@ export const COMBOS = [
     takeItem: true,
     log: 'A walnut for Mr Beetle’s larder.',
   },
+  // The Frozen Falls: Tumble the mole's spectacles, then his ice chime.
+  {
+    item: 'specs', target: 'mole',
+    ok: 'Tumble pushes them up his snout and blinks. “A mouse! A courier! Take my ice chime — hang it on the falls and they’ll ring for the song.”',
+    set: { moleSees: true, hasSpecs: false },
+    takeItem: true,
+    give: 'chime',
+    log: 'Spectacles back to Tumble — got an Ice chime.',
+  },
+  {
+    item: 'chime', target: 'falls',
+    ok: 'Pip hangs the chime on the frozen lip. The wind finds it, and the whole waterfall rings like glass bells.',
+    set: { fallsSing: true },
+    takeItem: true,
+    log: 'The Frozen Falls are ringing.',
+  },
+  { item: 'chime', target: 'box', ok: 'The chime tinkles at the box. Lovely — but it belongs on the Frozen Falls.', set: {}, takeItem: false },
+  { item: 'specs', target: 'owl', ok: 'Hoot peers through them. “I see perfectly in the dark, dear. Somebody near the falls doesn’t.”', set: {}, takeItem: false },
   // Wrong pairs that still answer with the story.
   { item: 'mittens', target: 'owl', ok: 'Hoot looks at the tiny mittens. “Six fingers? Those are for a bee, dear.”', set: {}, takeItem: false },
   { item: 'mittens', target: 'hazel', ok: 'Hazel laughs. “Far too small for me. Try the Bee Tree.”', set: {}, takeItem: false },
